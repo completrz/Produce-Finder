@@ -3,7 +3,7 @@ const $=i=>document.getElementById(i), D=JSON.parse($('data').textContent);
 // D.items: [{name, img, codes:[[label,plu]], group}]  D.plu: [[plu, name, note, group]]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const NOT=D.items.length, common=new Set(D.items.flatMap(t=>t.codes.map(c=>c[1])));
-let org=false, last=null, open=null, sess=null;
+let org=false, last=null, open=null, run=null;
 // std is set (maybe '') only for store codes: organic then uses the published code, never 9 + a store number
 const num=(c,std)=>!org?c:std!=null?(std?'9'+std:'None listed'):/^[34]\d{3}$/.test(c)?'9'+c:c;
 const big=t=>`<b class="code${t.length>5?' long':''}">${t}</b>`;
@@ -18,10 +18,26 @@ async function unpack(id){
   $(id).textContent='';
   return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
+async function start(ort,w,m){
+  ort.env.wasm.numThreads=1; ort.env.wasm.wasmBinary=w; ort.env.logLevel='error';
+  return ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']});
+}
+// The recognizer runs in a worker so the camera picture and taps stay smooth. If a browser refuses, it runs in the page.
+function background(w,m){
+  const code=$('ort').textContent+`\n;${start};let s;onmessage=async e=>{const d=e.data;try{
+    if(d.w){s=await start(ort,d.w,d.m);postMessage({n:0})}
+    else{const r=await s.run({x:new ort.Tensor('float32',d.x,[2,3,224,224])});postMessage({n:d.n,z:[...r.y.data]})}
+  }catch(x){postMessage({n:d.n||0,err:String(x&&x.message||x)})}}`;
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'})), k=new Worker(url), wait=new Map(); let n=0;
+  const ask=(id,msg)=>new Promise((ok,no)=>{wait.set(id,[ok,no]);k.postMessage({n:id,...msg})});
+  k.onmessage=({data:d})=>{const p=wait.get(d.n);wait.delete(d.n);d.err?p?.[1](Error(d.err)):p?.[0](d.z)};
+  k.onerror=e=>{e.preventDefault();for(const p of wait.values())p[1](Error(e.message||'worker failed'));wait.clear()};
+  return ask(0,{w,m}).then(()=>{URL.revokeObjectURL(url);return x=>ask(++n,{x})},e=>{k.terminate();throw e});
+}
 const ready=(async()=>{
   const [w,m]=await Promise.all([unpack('wasm'),unpack('model')]);
-  ort.env.wasm.numThreads=1; ort.env.wasm.wasmBinary=w; ort.env.logLevel='error';
-  sess=await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']});
+  try{ run=await background(w,m); }
+  catch(e){ console.warn('running in the page: '+e.message); const s=await start(ort,w,m); run=x=>s.run({x:new ort.Tensor('float32',x,[2,3,224,224])}).then(r=>[...r.y.data]); window.__inPage=true; }
   $('status').textContent=''; window.__ready=true;
 })();
 ready.catch(e=>{console.error(e);$('status').textContent='Photo recognition could not start on this device. Search below still works.'});
@@ -32,7 +48,7 @@ function shrink(src,w,h,to){   // halve until close, so small details blend inst
   return [src,w,h];
 }
 function views(img){           // the middle square and the whole photo, same as training
-  const [src,w,h]=shrink(img,img.naturalWidth,img.naturalHeight,224), N=224*224, o=new Float32Array(2*3*N);
+  const [src,w,h]=shrink(img,img.naturalWidth||img.width,img.naturalHeight||img.height,224), N=224*224, o=new Float32Array(2*3*N);
   const s=canvas(32,32).getContext('2d',{willReadFrequently:true}); s.imageSmoothingQuality='high'; s.drawImage(src,0,0,32,32);
   const e=s.getImageData(0,0,32,32).data, sum=[0,0,0];
   for(let k=0;k<32;k++) for(const [x,y] of [[k,0],[k,31],[0,k],[31,k]]) for(let j=0;j<3;j++) sum[j]+=e[(y*32+x)*4+j]/128;
@@ -46,14 +62,15 @@ function views(img){           // the middle square and the whole photo, same as
   }
   return o;
 }
+let queue=Promise.resolve();   // one picture at a time
 async function predict(img){
   await ready;
-  const r=await sess.run({x:new ort.Tensor('float32',views(img),[2,3,224,224])}), z=[...r.y.data], m=Math.max(...z), e=z.map(v=>Math.exp((v-m)*D.scale)), t=e.reduce((a,b)=>a+b);
+  const x=views(img), z=await (queue=queue.catch(()=>{}).then(()=>run(x))), m=Math.max(...z), e=z.map(v=>Math.exp((v-m)*D.scale)), t=e.reduce((a,b)=>a+b);
   return e.map((v,i)=>[i,v/t]).sort((a,b)=>b[1]-a[1]);
 }
 async function scan(url){
   if($('picks').classList.contains('busy')) return;
-  $('picks').classList.add('busy'); $('status').textContent=sess?'Looking…':'Loading the recognizer…';
+  $('picks').classList.add('busy'); $('status').textContent=run?'Looking…':'Loading the recognizer…';
   try{
     const im=new Image(); im.src=url; await im.decode();
     const p=await predict(im); last=p; $('shot').src=url;
@@ -62,27 +79,80 @@ async function scan(url){
     $('rp').textContent=none?'Closest guesses are below. Try another photo or search by name.':top[1]<D.sure?'Compare the pictures, or retake the photo closer up.':'Tap the one that matches the item.';
     open=null; org=false; $('q').value=''; draw(); $('result').scrollIntoView({block:'start'});
     $('status').textContent='';
-  }catch(e){ console.error(e); $('status').textContent=sess?'That photo could not be opened. Try another one.':'Photo recognition could not start on this device. Search below still works.'; }
+  }catch(e){ console.error(e); $('status').textContent=run?'That photo could not be opened. Try another one.':'Photo recognition could not start on this device. Search below still works.'; }
   $('picks').classList.remove('busy');
 }
 
 // ---- camera: opened in the page so the rear lens can be asked for by name. The phone's own camera app may ignore that request. ----
-let stream=null, front=false, plainCam=!navigator.mediaDevices?.getUserMedia, turn=0;
-const stopCam=()=>{turn++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('lens').srcObject=null};
+let stream=null, front=false, liveNo=0, plainCam=!navigator.mediaDevices?.getUserMedia, turn=0;
+const stopCam=()=>{turn++;liveNo++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('lens').srcObject=null};
 const closeCam=()=>{stopCam();if($('camera').open)$('camera').close()};
 async function lens(){
   stopCam(); const my=turn, size={width:{ideal:1920},height:{ideal:1080}}, want=front?'user':'environment'; let s;
   try{ s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...size,facingMode:{exact:want}}}); }
   catch(e){ if(e.name==='NotAllowedError'||my!==turn) throw e; s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...size,facingMode:want}}); }
   if(my!==turn){s.getTracks().forEach(t=>t.stop());return}
-  stream=s; const v=$('lens'); v.srcObject=s; v.classList.toggle('mirror',s.getVideoTracks()[0].getSettings().facingMode==='user'); await v.play();
+  stream=s; const v=$('lens'); v.srcObject=s; v.classList.toggle('mirror',s.getVideoTracks()[0].getSettings().facingMode==='user'); await v.play(); live();
 }
 $('cam').onclick=async e=>{
   if(plainCam) return;                    // no in-page camera here: let the phone's own camera open
   e.preventDefault(); if($('camera').open) return; $('camera').showModal(); front=false;
   try{ await lens(); }catch(err){ if(!$('camera').open) return; console.warn(err.name); plainCam=true; closeCam(); $('status').textContent=err.name==='NotAllowedError'?'Camera access is off for this page. Tap Take photo again to use the phone camera.':'The camera could not start here. Tap Take photo again to use the phone camera.'; }
 };
-$('snap').onclick=()=>{const v=$('lens'); if(!v.videoWidth) return; const c=canvas(v.videoWidth,v.videoHeight); c.getContext('2d').drawImage(v,0,0); closeCam(); scan(c.toDataURL('image/jpeg',.92))};
+const frame=()=>{const v=$('lens'); if(!v.videoWidth) return null; const c=canvas(v.videoWidth,v.videoHeight); c.getContext('2d').drawImage(v,0,0); return c};
+$('snap').onclick=()=>{const c=frame(); if(!c) return; closeCam(); scan(c.toDataURL('image/jpeg',.92))};
+
+// ---- live matches: a switch on the camera screen, off until turned on, then remembered on this device ----
+try{ $('lsw').checked=localStorage.getItem('live')==='1'; }catch{}
+let seen=null, shown=[], movedAt=0;    // seen: running average of the checks. shown: the items listed now
+const list=l=>{
+  if(String(l)===String(shown)) return;
+  shown=l; movedAt=performance.now();
+  $('ll').innerHTML=l.map(i=>{const t=D.items[i], k=t.codes, im=t.img||k.find(c=>c[3])?.[3];
+    return `<button class="lr" data-i="${i}">${im?`<img src="${im}" alt="">`:'<i class="nopic">No photo</i>'}<b>${esc(t.name)}</b>${k.length===1?`<span class="code">${k[0][1]}</span>`:k.length?`<small>${k.length} codes</small>`:''}</button>`}).join('');
+};
+// A bare steel scanner reads as "Granny Smith apple" to the model. A real one always has green in the picture, bare steel does not.
+const GREEN=D.items.findIndex(t=>t.name==='Granny Smith apple');
+function hasGreen(c){
+  const x=canvas(64,64).getContext('2d',{willReadFrequently:true}); x.drawImage(c,0,0,64,64);
+  const d=x.getImageData(0,0,64,64).data; let n=0;
+  for(let i=0;i<d.length;i+=4){ const r=d[i],g=d[i+1],b=d[i+2],m=Math.max(r,g,b); if(m>50&&g>=r*.95&&g-b>.2*m) n++; }
+  return n/4096>.04;
+}
+async function live(){
+  const my=++liveNo, on=$('lsw').checked, off=()=>my!==liveNo, say=t=>{if($('lh').textContent!==t)$('lh').textContent=t};
+  $('lh').hidden=$('ll').hidden=!on; seen=null; list([]); if(!on||!stream) return;
+  say(run?'Point at one item, close up.':'Loading the recognizer…');
+  let top=-1, same=0, empty=0;
+  try{
+    await ready;
+    while(!off()){
+      const t0=performance.now(), c=frame();
+      if(c){
+        const p=await predict(c); if(off()) return;
+        const a=new Array(p.length); for(const [i,v] of p) a[i]=seen?(seen[i]+v)/2:v; seen=a;
+        const s=a.map((v,i)=>[i,v]).sort((x,y)=>y[1]-x[1]), [i,v]=s[0];
+        same=i===top?same+1:1; top=i;
+        if(i===NOT||v<.3||(i===GREEN&&!hasGreen(c))){ if(++empty>1){ list([]); say('Point at one item, close up.'); } }
+        else{
+          empty=0;
+          const steady=v>=D.sure&&same>2;
+          // once steady, the list stays put until something else comes first twice in a row
+          if(!(steady&&shown[0]===i)&&(same>1||!shown.length)) list(best(s).slice(0,3));
+          say(steady?'Tap the match.':'Hold steady, still checking.');
+        }
+      }
+      await new Promise(r=>setTimeout(r,Math.max(200,700-(performance.now()-t0))));
+    }
+  }catch(e){ console.error(e); if(!off()){ list([]); say('Live matches could not run here. Take a photo instead.'); } }
+}
+$('lsw').onchange=()=>{try{localStorage.setItem('live',$('lsw').checked?'1':'0')}catch{} live()};
+$('ll').onclick=e=>{
+  const b=e.target.closest('.lr'), c=frame(); if(!b||!c||performance.now()-movedAt<350) return;   // the list just changed under the finger
+  last=seen.map((v,i)=>[i,v]).sort((x,y)=>y[1]-x[1]); $('shot').src=c.toDataURL('image/jpeg',.85); closeCam();
+  $('rt').textContent='Closest matches'; $('rp').textContent='Tap the one that matches the item.'; $('status').textContent='';
+  org=false; $('q').value=''; open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true});
+};
 $('flip').onclick=()=>{front=!front; lens().catch(()=>{front=!front;lens().catch(closeCam)})};
 $('shut').onclick=closeCam; $('camera').onclose=stopCam;
 document.addEventListener('visibilitychange',()=>{if(document.hidden) closeCam()});

@@ -2,6 +2,8 @@
 
 Take a photo of a fruit or vegetable and get its name and PLU code. The recognizer runs in the browser: photos are not uploaded, and there is no account or per-scan cost.
 
+The camera screen has a **Live matches** switch. It is off at first, and the choice is remembered on that device. When it is on, the app checks the video about once a second and lists the three closest items under it, with no photo needed. An empty steel scanner looks like a Granny Smith apple to the model, so live mode ignores that answer when nothing in view is green. Other empty surfaces can still bring up a wrong name.
+
 This is a concept for H-E-B cashiers. It is not an official H-E-B app and is not affiliated with or endorsed by H-E-B.
 
 ## Use it
