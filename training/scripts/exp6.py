@@ -2,7 +2,7 @@ import sys; sys.argv=['x','0']
 import torch,timm,safeload,numpy as np,onnx,json,onnxruntime as ort,warnings; warnings.filterwarnings('ignore')
 from onnx import numpy_helper as nh, helper as oh
 from head import *; import want21,feat
-h=torch.load('head_v5_2.5.pth',weights_only=True); NPi=X['Not-Produce']; idx=[];col=[]
+h=torch.load('head_v7_1.01_8_2.5.pth',weights_only=True); NPi=X['Not-Produce']; idx=[];col=[]
 for k,v in want21.SYN.items(): idx+=v; col+=[X[k]]*len(v)
 has=torch.zeros(len(K)); has[list(set(col))]=1; G_=torch.zeros(len(idx),len(K)); G_[range(len(idx)),col]=1; G_[:,has==0]=1  # unused columns are masked below; keeps log() finite
 class N(torch.nn.Module):
@@ -17,8 +17,8 @@ class N(torch.nn.Module):
     def forward(s,x): return s.heads(s.m(x))
 n=N().eval()
 if __name__=='__main__':
-    torch.onnx.export(n,(torch.zeros(2,3,224,224),),'f5.onnx',input_names=['x'],output_names=['y'],opset_version=18,external_data=False,dynamo=True)
-    g=onnx.load('f5.onnx'); G=g.graph; new=[]; kept=[]
+    torch.onnx.export(n,(torch.zeros(2,3,224,224),),'f6.onnx',input_names=['x'],output_names=['y'],opset_version=18,external_data=False,dynamo=True)
+    g=onnx.load('f6.onnx'); G=g.graph; new=[]; kept=[]
     for t in G.initializer:
         a=nh.to_array(t)
         if a.dtype==np.float32 and a.ndim>=2 and a.size>256 and set(np.unique(a[:1]))-{0,1}:
@@ -27,8 +27,8 @@ if __name__=='__main__':
             new.append(oh.make_node('DequantizeLinear',[t.name+'_q',t.name+'_s',t.name+'_z'],[t.name],axis=0))
         else: kept.append(t)
     nodes=list(G.node); del G.initializer[:]; G.initializer.extend(kept); del G.node[:]; G.node.extend(new+nodes); del G.value_info[:]
-    onnx.checker.check_model(g); onnx.save(g,'q5.onnx')
-    import head5 as T
+    onnx.checker.check_model(g); onnx.save(g,'q6.onnx')
+    import os; os.environ.update(SW='1.01',OK='8'); import head7 as T
     r=[]; 
     with torch.inference_mode(): Z=torch.cat([n.heads(torch.stack([a,b])) for a,b in zip(T.T0,T.T1)])
     m=mask([x[0] for x in T.TM]); Zx=Z.clone(); Zx[:,NPi]=-99; h=T.report(Zx,'EXPORTED')
@@ -36,4 +36,4 @@ if __name__=='__main__':
     p=(Z[s]*best).softmax(1); ok=m[s].gather(1,p.argmax(1,keepdim=True))[:,0].float(); c=p.max(1).values
     for t in(.4,.5,.6,.7): print('scale',round(best,2),'sure>=',t,'share %.2f right %.3f'%((c>=t).float().mean(),ok[c>=t].mean()))
     np_=torch.tensor([x[0]=={'Not-Produce'} for x in T.TM]); print('cartons caught %.3f'%(Z[np_].argmax(1)==NPi).float().mean(),'produce called carton %.4f'%(Z[~np_].argmax(1)==NPi).float().mean())
-    json.dump(dict(scale=best,test=[[k,[X[a] for a in x[0]],x[2],bool(x[3]),x[4]] for k,x in zip(T.TK,T.TM) if x[0]!={'Not-Produce'} and x[2] in('oi','g','p')]),open('meta5.json','w'))
+    json.dump(dict(scale=best,test=[[k,[X[a] for a in x[0]],x[2],bool(x[3]),x[4]] for k,x in zip(T.TK,T.TM) if x[0]!={'Not-Produce'} and x[2] in('oi','g','p')]),open('meta6.json','w'))

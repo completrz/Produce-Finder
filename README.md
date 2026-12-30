@@ -16,12 +16,15 @@ Measured on photos the model did not train on. "Top 5" means the right item was 
 | Photos | Count | First choice | Top 3 | Top 5 |
 |---|---|---|---|---|
 | Everyday photos | 2,679 | 74% | 86% | 90% |
-| Opo squash, from a source not used in training | 90 | 80% | 100% | 100% |
-| Swedish store photos | 1,704 | 89% | 98% | 99% |
+| Opo squash, from a source not used in training | 90 | 79% | 100% | 100% |
+| Swedish store photos | 1,704 | 89% | 99% | 99% |
+| Store product pictures of less common produce (plain background) | 23 | 74% | 87% | 96% |
+
+The 23 product pictures were not trained on, but versions of the model were compared on them, so that row is slightly optimistic. Single-item photos and piles score about the same (93% and 95% in the top 3).
 
 The everyday photos include cooked dishes and growing plants, and a photo labelled only "apple" counts as right for any apple. **It has not been tested at a real register**, so do not quote these numbers as checkout accuracy.
 
-The camera covers 148 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, Anaheim peppers, malanga, mamey and calabaza are search only. Search covers 1,081 standard codes.
+The camera covers 155 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Aloe leaf, Anaheim peppers, calabaza, fenugreek, plantain and sugar cane are recognized only some of the time; there were no usable training photos of fenugreek and few of the rest. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, malanga and mamey are search only. Indian eggplant and fenugreek have no code in the standard list, so the app shows none. Search covers 1,081 standard codes.
 
 Boniato was learned from only 8 real photos plus sweet potato photos recoloured to its magenta skin, and tested on 4. Treat it as likely, not proven.
 
@@ -44,6 +47,7 @@ python3 src/site.py
 ## Sources
 
 - Training photos: [Open Images](https://storage.googleapis.com/openimages/web/index.html) (CC BY 2.0), [Grocery Store Dataset](https://github.com/marcusklasson/GroceryStoreDataset) (MIT, Marcus Klasson), [PD12M](https://huggingface.co/datasets/Spawning/PD12M) (public domain), Vegetable Image Dataset by Ahmed, Mamun and Asif (CC BY-SA 4.0; [copy used](https://huggingface.co/datasets/cc92yy3344/vegetable))
+- Luffa and round eggplant training photos: [luffa](https://huggingface.co/datasets/Project-AgML/Luffa_quality_classification) and [brinjal](https://huggingface.co/datasets/Project-AgML/BrinjalFruitX_disease_classification) sets by Project-AgML (CC BY 4.0)
 - Opo test photos: [bottle gourd dataset](https://huggingface.co/datasets/InriaXagriscienceFM/bottle_gourd_cair_bgd_2025_annotated_for_bott_classification) (CC BY 4.0)
 - Pictures in the app: Grocery Store Dataset, PD12M, and Creative Commons photos credited at the bottom of the page
 - Base model: EfficientNetV2-S (ImageNet-21k) from [timm](https://github.com/huggingface/pytorch-image-models)

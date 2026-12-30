@@ -32,6 +32,9 @@ ITEMS.update({
 'Rhubarb':('Rhubarb','RHUBARB',O('4745')),'Sugarcane':('Sugar cane','SUGAR CANE',O('4790'))})
 ITEMS['Sweet-Potato']=('Sweet potato','SWEET POTATO/YAM/KUMARA',O('4816'),'Orange inside')
 ITEMS['Boniato']=('Boniato','BONIATO',O('4546'),'Purple-red skin, white inside')
+ITEMS['Bok-Choy']=('Bok choy','BOK CHOY (PAK CHOI)',[['Regular','4545'],['Baby','4544']])
+ITEMS.update({'Anaheim':('Anaheim pepper','PEPPERS (CAPSICUMS)',O('4677')),'Aloe':('Aloe vera leaf','ALOE VERA LEAVES',O('3064')),'Chinese-Okra':('Chinese okra','OKRA',O('4656'),'Luffa, long with ridges'),
+'Calabaza':('Calabaza squash','SQUASH',O('4760'),'Lighter than zucchini'),'Chinese-Eggplant':('Chinese eggplant','EGGPLANT (AUBERGINE)',O('3089'),'Long and thin'),'Indian-Eggplant':('Indian eggplant','EGGPLANT (AUBERGINE)',[],'Small and round'),'Fenugreek':('Fenugreek (methi)','',[])})
 # In the training photos "honeydew" is mostly the yellow canary melon, so both are shown
 ITEMS['Honeydew-Melon']=('Honeydew or canary melon','MELON',[['Honeydew','4034'],['Canary','4317']],'Pale green or yellow')
 def check(T):
