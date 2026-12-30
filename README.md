@@ -11,28 +11,38 @@ This is a concept for H-E-B cashiers. It is not an official H-E-B app and is not
 
 ## Accuracy
 
-On 1,704 held-out photos the right item was the first choice 84% of the time and in the top 3 95% of the time. The photos are from Swedish stores, so results on other produce and lighting will differ. The camera knows 49 items. Search covers 1,081 standard codes.
+Measured on photos the model did not train on. "Top 5" means the right item was one of the five shown.
+
+| Photos | Count | First choice | Top 3 | Top 5 |
+|---|---|---|---|---|
+| Everyday photos | 2,679 | 74% | 86% | 90% |
+| Swedish store photos | 1,704 | 88% | 98% | 99% |
+
+The everyday photos include cooked dishes and growing plants, and a photo labelled only "apple" counts as right for any apple. **It has not been tested at a real register**, so do not quote these numbers as checkout accuracy.
+
+The camera covers 147 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, Anaheim peppers, malanga, mamey and calabaza are search only. Search covers 1,081 standard codes.
 
 Check codes against the store's own list before using them at a register. Do not commit internal store codes to this public repository.
 
 ## Rebuild
 
-`src/` holds the page (`template.html`, `app.js`), the code table (`codes.py`) and the build. `training/` holds the trained model and its scripts.
+`src/` holds the page (`template.html`, `app.js`), the item list (`items.py`), the code table (`codes.py`) and the build. `training/` holds the trained model and the pictures shown in the app.
 
 ```bash
 npm install onnxruntime-web@1.31.1 esbuild @fontsource/barlow @fontsource/barlow-condensed
 pip install pillow
-git clone --depth 1 https://github.com/marcusklasson/GroceryStoreDataset
-python3 src/build.py training/meta.json training/q.onnx GroceryStoreDataset/dataset training/plu.csv node_modules
+python3 src/items.py training/plu.csv
+python3 src/build.py training/meta.json training/q.onnx training/pictures training/plu.csv node_modules
 python3 src/site.py
 ```
 
-Retraining also needs `torch`, `torchvision`, `timm`, `onnx`, `onnxscript` and `onnxruntime`. Run `train.py 16`, then `export.py`, from `training/` with `GROCERY_DATASET` set to the dataset folder. The starting weights, saved as `training/mnv3.pth`, are `mobilenetv3_large_100_ra-f55367f5.pth` from the timm releases.
+`training/scripts/` is a record of how the model was trained, not a one-command pipeline: the photo sets have to be downloaded first and the paths adjusted.
 
 ## Sources
 
-- Photos: [Grocery Store Dataset](https://github.com/marcusklasson/GroceryStoreDataset), MIT, Marcus Klasson
-- Base model: MobileNetV3 from [timm](https://github.com/huggingface/pytorch-image-models)
+- Training photos: [Open Images](https://storage.googleapis.com/openimages/web/index.html) (CC BY 2.0), [Grocery Store Dataset](https://github.com/marcusklasson/GroceryStoreDataset) (MIT, Marcus Klasson), [PD12M](https://huggingface.co/datasets/Spawning/PD12M) (public domain)
+- Pictures in the app: Grocery Store Dataset, PD12M, and 12 CC BY 2.0 photos credited at the bottom of the page
+- Base model: EfficientNetV2-S (ImageNet-21k) from [timm](https://github.com/huggingface/pytorch-image-models)
 - Runtime: [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), MIT
 - Font: Barlow, SIL Open Font License
 - Codes: IFPS PLU list, copied from [PLU-Viewer](https://github.com/Offroaders123/PLU-Viewer). Check IFPS terms before commercial use

@@ -1,0 +1,13 @@
+import re,json,collections,concurrent.futures as cf,pyarrow.parquet as pq,pyarrow.compute as pc
+from huggingface_hub import HfFileSystem
+fs=HfFileSystem()
+Q={'Asian-Pear': 'asian pears?|nashi', 'McIntosh': 'mcintosh apples?', 'Taro': 'taro (?:root|corm)s?', 'Celeriac': 'celeriac', 'Jalapeno': 'jalape[nñ]os?|green chil[iy]e?s?(?: peppers?)?', 'Habanero': 'habanero|orange peppers', 'Rutabaga': 'rutabaga|swede', 'Persimmon': 'persimmons?|kaki', 'Dragon-Fruit': 'dragon ?fruits?|pitaya', 'Lychee': 'lychees?|litchis?', 'Guava': 'guavas?', 'Kabocha': 'green pumpkins?|kabocha', 'Pattypan': 'patty ?pan|scallop squash', 'Pumpkin': 'orange pumpkins?', 'Pomelo': 'pomelos?', 'Kumquat': 'kumquats?', 'Cherimoya': 'cherimoyas?|custard apples?|sugar apples?', 'Star-Fruit': 'star ?fruits?|carambolas?', 'Grape': '(?:bunch|bunches|cluster) of (?:green |red |purple |black |white )?grapes', 'Strawberry': 'strawberries', 'Blueberry': 'blueberries', 'Raspberry': 'raspberries', 'Blackberry': 'blackberries', 'Cherry': 'cherries', 'Fig': 'figs', 'Apricot': 'apricots?', 'Coconut': 'coconuts?', 'Jackfruit': 'jackfruits?', 'Rambutan': 'rambutans?', 'Quince': 'quinces?', 'Durian': 'durians?', 'Mangosteen': 'mangosteens?', 'Longan': 'longans?', 'Corn': 'corn on the cob|ears? of corn', 'Spinach': 'spinach', 'Parsnip': 'parsnips?|white carrots?', 'Prickly-Pear': 'prickly pear fruits?|cactus fruits?|prickly pears', 'Romaine': 'romaine|cos lettuce', 'Red-Leaf': 'red.{0,12}lettuce|lollo rosso', 'Endive': 'endives?', 'Pearl-Onion': '(?:pearl|small white) onions?', 'Horseradish': 'horseradish'}
+C={k:re.compile(r'\b(?:'+v+r')\b',re.I) for k,v in Q.items()}; ANY='(?i)\\b(?:'+'|'.join(Q.values())+')\\b'
+BAD=re.compile(r'illustration|drawing|painting|engraving|print|poster|botanical|sketch|vintage|stamp|label|book|page|text|logo|cartoon|bird|butterfly|insect|\bbee\b|woman|\bman\b|people|person|child|statue|portrait|building|house',re.I)
+def one(p):
+    t=pq.read_table(fs.open(p),columns=['url','caption','width','height','license','source']); t=t.filter(pc.match_substring_regex(t['caption'],ANY)); return [(r,[k for k,c in C.items() if c.search(r['caption'])]) for r in t.to_pylist() if not BAD.search(r['caption'])]
+if __name__=='__main__':
+    F=fs.glob('datasets/Spawning/PD12M/metadata/*.parquet'); print(len(F),flush=True); o=[]
+    with cf.ThreadPoolExecutor(10) as e:
+        for n,x in enumerate(e.map(one,F)): o+=x
+    json.dump(o,open('pd2.json','w')); c=collections.Counter(k for r,ks in o if len(ks)==1 for k in ks); print(len(o),{k:c[k] for k in Q}); print(collections.Counter(r['source'] for r,_ in o).most_common(8))

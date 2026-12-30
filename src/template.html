@@ -57,6 +57,7 @@ input[type=search]{width:100%;border:2px solid var(--line);border-radius:10px;ba
 @media(max-width:430px){.row{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.row img{width:60px;height:60px}.row.first{padding:12px}.first .code{font-size:34px}}
 .nopic{width:76px;height:76px;border-radius:8px;background:var(--soft);display:grid;place-items:center;text-align:center;font-style:normal;font-size:13px}
 @media(max-width:430px){.nopic{width:60px;height:60px}}
+footer{padding-top:8px;padding-bottom:32px;font-size:14px}footer summary{min-height:44px;display:flex;align-items:center;cursor:pointer}footer p{margin:6px 0}
 </style></head><body>
 <header class="band"><div class="in">
 <h1>Produce Finder</h1>
@@ -88,6 +89,7 @@ input[type=search]{width:100%;border:2px solid var(--line);border-radius:10px;ba
 <div id="hits"></div>
 </div></section>
 </main>
+<footer class="band"><div class="in"><details><summary>Photo credits</summary><div id="credits"></div></details></div></footer>
 <script type="application/json" id="data">/*DATA*/</script>
 <script type="text/plain" id="wasm">/*WASM*/</script>
 <script type="text/plain" id="model">/*MODEL*/</script>
