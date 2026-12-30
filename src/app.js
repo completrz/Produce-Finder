@@ -4,9 +4,11 @@ const $=i=>document.getElementById(i), D=JSON.parse($('data').textContent);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const NOT=D.items.length, common=new Set(D.items.flatMap(t=>t.codes.map(c=>c[1])));
 let org=false, last=null, open=null, sess=null;
-const num=c=>org&&/^[34]\d{3}$/.test(c)?'9'+c:c;
-const codes=l=>!l.length?'<div><span>No standard code</span></div>':l.map(([k,c])=>`<div>${k?`<span>${esc(k)}</span>`:''}<b class="code">${num(c)}</b></div>`).join('');
-const plain=([c,n,note])=>`<div class="row plain"><span><b>${esc(n)}</b>${note?`<small>${esc(note)}</small>`:''}</span><b class="code">${num(c)}</b></div>`;
+// std is set (maybe '') only for store codes: organic then uses the published code, never 9 + a store number
+const num=(c,std)=>!org?c:std!==undefined?(std?'9'+std:'None listed'):/^[34]\d{3}$/.test(c)?'9'+c:c;
+const big=t=>`<b class="code${t.length>5?' long':''}">${t}</b>`;
+const codes=l=>!l.length?'<div><span>No standard code</span></div>':l.map(([k,c,s])=>`<div>${k?`<span>${esc(k)}</span>`:''}${big(num(c,s))}</div>`).join('');
+const plain=([c,n,note,,s])=>`<div class="row plain"><span><b>${esc(n)}</b>${(note=org&&s!==undefined?(s?'standard organic code':''):note)?`<small>${esc(note)}</small>`:''}</span>${big(num(c,s))}</div>`;
 
 // ---- recognizer ----
 async function unpack(id){

@@ -2,7 +2,7 @@
 import re,sys,json,base64,gzip,io,subprocess,pathlib
 from PIL import Image
 from codes import table
-from items import ITEMS
+from items import ITEMS,shown,with_store
 meta,model,ds,plu,nm=sys.argv[1:]; here=pathlib.Path(__file__).parent; m=json.load(open(meta)); nm=pathlib.Path(nm)
 b64=lambda b:base64.b64encode(b).decode(); gz=lambda p:b64(gzip.compress(pathlib.Path(p).read_bytes(),9))
 def pic(p,s,q=78):
@@ -10,8 +10,8 @@ def pic(p,s,q=78):
     f=io.BytesIO(); im.save(f,'JPEG',quality=q); return 'data:image/jpeg;base64,'+b64(f.getvalue())
 items=[]
 for l,r in zip([l for l in m['labels'] if l!='Not-Produce'],m['refs']):
-    n,g,c,*tip=ITEMS[l]; items.append(dict(name=n,group=g,codes=c,tip=tip[0] if tip else '',img=pic(r,176) if r else ''))
-T=table(plu)
+    n,g,_,*tip=ITEMS[l]; c=shown(l); items.append(dict(name=n,group=g,codes=c,tip=tip[0] if tip else '',img=pic(r,176) if r else ''))
+T=with_store(table(plu))
 data=dict(items=items,plu=T,scale=m['scale'],sure=m['sure'],show=5,credits=m['credits'],tries=[pic(p,384,82) for p in m['samples']])
 font=lambda f,w:f"@font-face{{font-family:'{f}';font-weight:{w};src:url(data:font/woff2;base64,{b64((nm/'@fontsource'/f.lower().replace(' ','-')/'files'/(f.lower().replace(' ','-')+f'-latin-{w}-normal.woff2')).read_bytes())}) format('woff2')}}"
 ort=subprocess.run([str(nm/'.bin/esbuild'),str(nm/'onnxruntime-web/dist/ort.wasm.bundle.min.mjs'),'--bundle','--format=iife','--global-name=ort','--platform=browser','--define:import.meta.url=__here','--banner:js=var __here="https://localhost/ort.mjs";','--external:module','--external:fs','--external:node:*','--external:worker_threads'],capture_output=True,text=True)

@@ -24,11 +24,11 @@ The 23 product pictures were not trained on, but versions of the model were comp
 
 The everyday photos include cooked dishes and growing plants, and a photo labelled only "apple" counts as right for any apple. **It has not been tested at a real register**, so do not quote these numbers as checkout accuracy.
 
-The camera covers 155 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Aloe leaf, Anaheim peppers, calabaza, fenugreek, plantain and sugar cane are recognized only some of the time; there were no usable training photos of fenugreek and few of the rest. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, malanga and mamey are search only. Indian eggplant and fenugreek have no code in the standard list, so the app shows none. Search covers 1,081 standard codes.
+The camera covers 155 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Aloe leaf, Anaheim peppers, calabaza, fenugreek, plantain and sugar cane are recognized only some of the time; there were no usable training photos of fenugreek and few of the rest. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, malanga and mamey are search only. For Chinese and Indian eggplant, regular bok choy, red and green grapes, Indian bitter melon, fenugreek and sugar cane, the app shows the code from H-E-B's customer-facing product pages in place of the standard one. Search covers 1,081 standard codes.
 
 Boniato was learned from only 8 real photos plus sweet potato photos recoloured to its magenta skin, and tested on 4. Treat it as likely, not proven.
 
-Check codes against the store's own list before using them at a register. Do not commit internal store codes to this public repository.
+Check codes against the store's own list before using them at a register. Codes customers can see are fine here; do not commit internal ones.
 
 ## Rebuild
 
