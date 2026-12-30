@@ -77,7 +77,7 @@ async function scan(url){
     const top=p[0], none=top[0]===NOT;
     $('rt').textContent=none?'This may not be loose produce':top[1]<D.sure?'Not sure, check these':'Closest matches';
     $('rp').textContent=none?'Closest guesses are below. Try another photo or search by name.':top[1]<D.sure?'Compare the pictures, or retake the photo closer up.':'Tap the one that matches the item.';
-    open=null; org=false; $('q').value=''; draw(); $('result').scrollIntoView({block:'start'});
+    open=null; from=null; org=false; $('q').value=''; draw(); $('result').scrollIntoView({block:'start'});
     $('status').textContent='';
   }catch(e){ console.error(e); $('status').textContent=run?'That photo could not be opened. Try another one.':'Photo recognition could not start on this device. Search below still works.'; }
   $('picks').classList.remove('busy');
@@ -151,7 +151,7 @@ $('ll').onclick=e=>{
   const b=e.target.closest('.lr'), c=frame(); if(!b||!c||performance.now()-movedAt<350) return;   // the list just changed under the finger
   last=seen.map((v,i)=>[i,v]).sort((x,y)=>y[1]-x[1]); $('shot').src=c.toDataURL('image/jpeg',.85); closeCam();
   $('rt').textContent='Closest matches'; $('rp').textContent='Tap the one that matches the item.'; $('status').textContent='';
-  org=false; $('q').value=''; open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true});
+  org=false; from=null; $('q').value=''; open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true});
 };
 $('flip').onclick=()=>{front=!front; lens().catch(()=>{front=!front;lens().catch(closeCam)})};
 $('shut').onclick=closeCam; $('camera').onclose=stopCam;
@@ -183,8 +183,14 @@ function draw(){
     $('dn').textContent=t.name; $('dc').innerHTML=codes(t.codes); $('dr').innerHTML=o.map(plain).join(''); $('dh').hidden=!o.length; }
   find();
 }
-$('matches').onclick=e=>{const b=e.target.closest('.row'); if(b){open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true})}};
-$('back').onclick=()=>{open=null;draw();$('result').scrollIntoView({block:'start'})};
+$('matches').onclick=e=>{const b=e.target.closest('.row'); if(b){from=null;open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true})}};
+let from=null;      // where the page was when a picture was tapped
+$('back').onclick=()=>{open=null;draw(); if(from!==null) scrollTo(0,from); else $('result').scrollIntoView({block:'start'}); from=null};
+// every item as a picture, for finding one by eye
+$('all').innerHTML=D.items.map((t,i)=>[t,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name)).map(([t,i])=>{
+  const k=t.codes, im=t.img||k.find(c=>c[3])?.[3], c=k[0]?.[1];
+  return `<button class="tile" data-i="${i}"><img src="${im}" alt="" decoding="async"><b>${esc(t.name)}</b>${k.length===1?`<span class="code${c.length>5?' long':''}">${c}</span>`:`<small>${k.length} codes</small>`}</button>`}).join('');
+$('all').onclick=e=>{const b=e.target.closest('.tile'); if(!b) return; from=scrollY; org=false; open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-org]'); if(b){org=b.dataset.org==='1';draw()}});
 $('none').onclick=()=>{$('q').focus();$('search').scrollIntoView({block:'start'})};
 
@@ -192,7 +198,7 @@ $('none').onclick=()=>{$('q').focus();$('search').scrollIntoView({block:'start'}
 const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const stem=w=>w.length>3?w.replace(/(oes|ies|s)$/,x=>x==='oes'?'o':x==='ies'?'y':''):w;
 function find(){
-  const q=fold($('q').value.trim()); $('qorg').hidden=!q; if(!q){$('hits').innerHTML='';return}
+  const q=fold($('q').value.trim()); $('qorg').hidden=!q; $('all').hidden=!!q; if(!q){$('hits').innerHTML='';return}
   const ws=q.split(/[\s,]+/).map(stem), nine=/^9\d{4}$/.test(q)?q.slice(1):null, r=[];
   for(const p of D.plu){
     const n=p.key??=fold(p[1]+' '+(p[2]||''));
