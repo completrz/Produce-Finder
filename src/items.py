@@ -35,23 +35,25 @@ ITEMS['Boniato']=('Boniato','BONIATO',O('4546'),'Purple-red skin, white inside')
 ITEMS['Bok-Choy']=('Bok choy','BOK CHOY (PAK CHOI)',[['Regular','4545'],['Baby','4544']])
 ITEMS.update({'Anaheim':('Anaheim pepper','PEPPERS (CAPSICUMS)',O('4677')),'Aloe':('Aloe vera leaf','ALOE VERA LEAVES',O('3064')),'Chinese-Okra':('Chinese okra','OKRA',O('4656'),'Luffa, long with ridges'),
 'Calabaza':('Calabaza squash','SQUASH',O('4760'),'Lighter than zucchini'),'Chinese-Eggplant':('Chinese eggplant','EGGPLANT (AUBERGINE)',O('3089'),'Long and thin'),'Indian-Eggplant':('Indian eggplant','EGGPLANT (AUBERGINE)',[],'Small and round'),'Fenugreek':('Fenugreek (methi)','',[])})
+ITEMS['Bitter-Melon']=('Bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',O('4783'),'Smooth, rounded bumps')
+ITEMS['Indian-Bitter-Melon']=('Indian bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',[],'Spiky bumps')
 # In the training photos "honeydew" is mostly the yellow canary melon, so both are shown
 ITEMS['Honeydew-Melon']=('Honeydew or canary melon','MELON',[['Honeydew','4034'],['Canary','4317']],'Pale green or yellow')
 # Codes shown on H-E-B's own product pages where they differ from the published list: key -> [label, H-E-B code, published code or '']
 STORE={'Bok-Choy':[['Regular','4874','4545']],'Chinese-Eggplant':[['','6077','3089']],'Grape':[['Green','3343','4022'],['Red','3344','4023']],
-'Indian-Eggplant':[['','7175','']],'Fenugreek':[['','6855','']],'Sugarcane':[['Barcode','4122053233','4790']],'Bitter-Melon':[['Indian','3215','4783']]}
-SHOWN={'Bok-Choy':[['Baby','4544']],'Bitter-Melon':[['Regular','4783']]}
+'Indian-Eggplant':[['','7175','']],'Fenugreek':[['','6855','']],'Sugarcane':[['Barcode','4122053233','4790']],'Indian-Bitter-Melon':[['','3215','4783']]}
+SHOWN={'Bok-Choy':[['Baby','4544']]}
 def shown(k):
     """Codes for the page: H-E-B's where known. The third value is the published code, used for organic."""
     s=STORE.get(k); o=SHOWN.get(k,[])
-    return ITEMS[k][2] if not s else o+s if k=='Bitter-Melon' else s+o
+    return ITEMS[k][2] if not s else s+o
 def with_store(T):
     """Search rows: adds H-E-B's codes, drops other produce that has the same number, and notes the replaced published codes."""
     new=[[c,ITEMS[k][0]+(', '+l if l and l!='Barcode' else ''),'H-E-B barcode' if l=='Barcode' else 'H-E-B code',ITEMS[k][1],p] for k,v in STORE.items() for l,c,p in v]
     mine={r[0] for r in new}; out=[]
     for t in T:
         if t[0] in mine: continue
-        r=next((c for k,v in STORE.items() for l,c,p in v if p==t[0] and k!='Bitter-Melon' and t[3]==ITEMS[k][1]),None)
+        r=next((c for k,v in STORE.items() for l,c,p in v if p==t[0] and k!='Indian-Bitter-Melon' and t[3]==ITEMS[k][1]),None)
         out.append(t if not r else [t[0],t[1],', '.join(x for x in (t[2],'standard code, H-E-B uses '+r) if x),t[3]])
     return new+out
 def check(T):

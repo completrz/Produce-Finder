@@ -5,10 +5,11 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const NOT=D.items.length, common=new Set(D.items.flatMap(t=>t.codes.map(c=>c[1])));
 let org=false, last=null, open=null, sess=null;
 // std is set (maybe '') only for store codes: organic then uses the published code, never 9 + a store number
-const num=(c,std)=>!org?c:std!==undefined?(std?'9'+std:'None listed'):/^[34]\d{3}$/.test(c)?'9'+c:c;
+const num=(c,std)=>!org?c:std!=null?(std?'9'+std:'None listed'):/^[34]\d{3}$/.test(c)?'9'+c:c;
 const big=t=>`<b class="code${t.length>5?' long':''}">${t}</b>`;
-const codes=l=>!l.length?'<div><span>No standard code</span></div>':l.map(([k,c,s])=>`<div>${k?`<span>${esc(k)}</span>`:''}${big(num(c,s))}</div>`).join('');
-const plain=([c,n,note,,s])=>`<div class="row plain"><span><b>${esc(n)}</b>${(note=org&&s!==undefined?(s?'standard organic code':''):note)?`<small>${esc(note)}</small>`:''}</span>${big(num(c,s))}</div>`;
+// a code can carry its own picture (russet, white and yellow potatoes)
+const codes=l=>!l.length?'<div><span>No standard code</span></div>':l.map(([k,c,s,im])=>`<div${l.some(x=>x[3])?' class="kind"':''}>${im?`<img src="${im}" alt="">`:l.some(x=>x[3])?'<i class="nopic">No photo</i>':''}${k?`<span>${esc(k)}</span>`:''}${big(num(c,s))}</div>`).join('');
+const plain=([c,n,note,,s])=>`<div class="row plain"><span><b>${esc(n)}</b>${(note=org&&s!=null?(s?'standard organic code':''):note)?`<small>${esc(note)}</small>`:''}</span>${big(num(c,s))}</div>`;
 
 // ---- recognizer ----
 async function unpack(id){
@@ -64,6 +65,28 @@ async function scan(url){
   }catch(e){ console.error(e); $('status').textContent=sess?'That photo could not be opened. Try another one.':'Photo recognition could not start on this device. Search below still works.'; }
   $('picks').classList.remove('busy');
 }
+
+// ---- camera: opened in the page so the rear lens can be asked for by name. The phone's own camera app may ignore that request. ----
+let stream=null, front=false, plainCam=!navigator.mediaDevices?.getUserMedia, turn=0;
+const stopCam=()=>{turn++;stream?.getTracks().forEach(t=>t.stop());stream=null;$('lens').srcObject=null};
+const closeCam=()=>{stopCam();if($('camera').open)$('camera').close()};
+async function lens(){
+  stopCam(); const my=turn, size={width:{ideal:1920},height:{ideal:1080}}, want=front?'user':'environment'; let s;
+  try{ s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...size,facingMode:{exact:want}}}); }
+  catch(e){ if(e.name==='NotAllowedError'||my!==turn) throw e; s=await navigator.mediaDevices.getUserMedia({audio:false,video:{...size,facingMode:want}}); }
+  if(my!==turn){s.getTracks().forEach(t=>t.stop());return}
+  stream=s; const v=$('lens'); v.srcObject=s; v.classList.toggle('mirror',s.getVideoTracks()[0].getSettings().facingMode==='user'); await v.play();
+}
+$('cam').onclick=async e=>{
+  if(plainCam) return;                    // no in-page camera here: let the phone's own camera open
+  e.preventDefault(); if($('camera').open) return; $('camera').showModal(); front=false;
+  try{ await lens(); }catch(err){ if(!$('camera').open) return; console.warn(err.name); plainCam=true; closeCam(); $('status').textContent=err.name==='NotAllowedError'?'Camera access is off for this page. Tap Take photo again to use the phone camera.':'The camera could not start here. Tap Take photo again to use the phone camera.'; }
+};
+$('snap').onclick=()=>{const v=$('lens'); if(!v.videoWidth) return; const c=canvas(v.videoWidth,v.videoHeight); c.getContext('2d').drawImage(v,0,0); closeCam(); scan(c.toDataURL('image/jpeg',.92))};
+$('flip').onclick=()=>{front=!front; lens().catch(()=>{front=!front;lens().catch(closeCam)})};
+$('shut').onclick=closeCam; $('camera').onclose=stopCam;
+document.addEventListener('visibilitychange',()=>{if(document.hidden) closeCam()});
+
 for(const i of ['cam','lib']) $(i).onchange=e=>{const f=e.target.files[0]; if(f){const r=new FileReader();r.onload=()=>scan(r.result);r.readAsDataURL(f)} e.target.value=''};
 $('tries').innerHTML=D.tries.map((t,i)=>`<button data-i="${i}" aria-label="Test photo ${i+1}"><img src="${t}" alt=""></button>`).join('');
 $('tries').onclick=e=>{const b=e.target.closest('button'); if(b) scan(D.tries[b.dataset.i])};
@@ -75,7 +98,8 @@ function draw(){
   document.querySelectorAll('[data-org]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.org==='1')===org)));
   $('result').hidden=!last||open!==null; $('detail').hidden=open===null;
   if(last) $('matches').innerHTML=last.filter(x=>x[0]!==NOT).slice(0,D.show).map(([i],n)=>{const t=D.items[i];
-    return `<button class="row ${n?'':'first'}" data-i="${i}">${t.img?`<img src="${t.img}" alt="">`:'<i class="nopic">No photo</i>'}<span><h3>${esc(t.name)}</h3>${t.tip?`<small>${esc(t.tip)}</small>`:''}</span><span class="codes">${codes(t.codes)}</span></button>`}).join('');
+    const kinds=t.codes.some(c=>c[3]);
+    return `<button class="row ${n?'':'first'}${kinds?' kinds':''}" data-i="${i}">${kinds?'':t.img?`<img src="${t.img}" alt="">`:'<i class="nopic">No photo</i>'}<span><h3>${esc(t.name)}</h3>${t.tip?`<small>${esc(t.tip)}</small>`:''}</span><span class="codes">${codes(t.codes)}</span></button>`}).join('');
   if(open!==null){ const t=D.items[open], own=new Set(t.codes.map(c=>c[1])), o=D.plu.filter(p=>p[3]===t.group&&!own.has(p[0]));
     $('dn').textContent=t.name; $('dc').innerHTML=codes(t.codes); $('dr').innerHTML=o.map(plain).join(''); $('dh').hidden=!o.length; }
   find();

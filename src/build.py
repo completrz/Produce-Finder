@@ -10,7 +10,10 @@ def pic(p,s,q=78):
     f=io.BytesIO(); im.save(f,'JPEG',quality=q); return 'data:image/jpeg;base64,'+b64(f.getvalue())
 items=[]
 for l,r in zip([l for l in m['labels'] if l!='Not-Produce'],m['refs']):
-    n,g,_,*tip=ITEMS[l]; c=shown(l); items.append(dict(name=n,group=g,codes=c,tip=tip[0] if tip else '',img=pic(r,176) if r else ''))
+    n,g,_,*tip=ITEMS[l]; c=[list(x) for x in shown(l)]; k=m.get('kinds',{}).get(l,{})
+    for x in c:
+        if k.get(x[0]): x+=[None]*(3-len(x)); x.append(pic(k[x[0]],150))   # [label, code, published code or null, picture]
+    items.append(dict(name=n,group=g,codes=c,tip=tip[0] if tip else '',img=pic(r,176) if r and not k else ''))
 T=with_store(table(plu))
 data=dict(items=items,plu=T,scale=m['scale'],sure=m['sure'],show=5,credits=m['credits'],tries=[pic(p,384,82) for p in m['samples']])
 font=lambda f,w:f"@font-face{{font-family:'{f}';font-weight:{w};src:url(data:font/woff2;base64,{b64((nm/'@fontsource'/f.lower().replace(' ','-')/'files'/(f.lower().replace(' ','-')+f'-latin-{w}-normal.woff2')).read_bytes())}) format('woff2')}}"
