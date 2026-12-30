@@ -44,6 +44,6 @@ if __name__=='__main__':
         else: refs.append(None); miss.append(n)
     m=json.load(open(S+'w/meta9.json')); L=list(ITEMS)
     top=['Aloe, bitter melon, Chinese okra, eggplant, grape and other pictures on a plain white background: H-E-B product photos.','Store photos: Grocery Store Dataset by Marcus Klasson, MIT License. Most other photos: public domain, from the PD12M collection.','Opo squash: Vegetable Image Dataset by Ahmed, Mamun and Asif, CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0), cropped.']
-    json.dump(dict(labels=L+['Not-Produce'],scale=m['scale'],sure=.6,refs=refs,kinds=kinds,samples=json.load(open(S+'tries.json')),credits=top+[c for c in dict.fromkeys(cr) if c]),open(R+'meta.json','w'),indent=1,ensure_ascii=False)
+    json.dump(dict(labels=L+['Not-Produce'],scale=m['scale'],sure=.6,refs=refs,kinds=kinds,credits=top+[c for c in dict.fromkeys(cr) if c]),open(R+'meta.json','w'),indent=1,ensure_ascii=False)
     shutil.copy(S+'w/q9.onnx',R+'q.onnx'); json.dump(m['test'],open(S+'w/test9.json','w')); used={x for x in refs if x}|{f for v in kinds.values() for f in v.values()}
     print('missing',miss); print('unused',[f for f in os.listdir(P) if f not in used and not f.startswith('test-')])

@@ -2,7 +2,7 @@ import sys; sys.argv=['x','0']
 import torch,timm,safeload,numpy as np,onnx,json,onnxruntime as ort,warnings; warnings.filterwarnings('ignore')
 from onnx import numpy_helper as nh, helper as oh
 from head import *; import want21,feat
-h=torch.load('head_v9_d.pth',weights_only=True); NPi=X['Not-Produce']; idx=[];col=[]
+h=torch.load('head_sw_e_07.pth',weights_only=True); NPi=X['Not-Produce']; idx=[];col=[]
 for k,v in want21.SYN.items(): idx+=v; col+=[X[k]]*len(v)
 has=torch.zeros(len(K)); has[list(set(col))]=1; G_=torch.zeros(len(idx),len(K)); G_[range(len(idx)),col]=1; G_[:,has==0]=1  # unused columns are masked below; keeps log() finite
 class N(torch.nn.Module):

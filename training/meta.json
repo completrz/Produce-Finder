@@ -158,7 +158,7 @@
   "Indian-Bitter-Melon",
   "Not-Produce"
  ],
- "scale": 0.95,
+ "scale": 0.9999999999999998,
  "sure": 0.6,
  "refs": [
   "Golden-Delicious.jpg",
@@ -385,18 +385,6 @@
    "Green leaf": "Lettuce--Green-leaf.jpg"
   }
  },
- "samples": [
-  "test-1.jpg",
-  "test-2.jpg",
-  "test-3.jpg",
-  "test-4.jpg",
-  "test-5.jpg",
-  "test-6.jpg",
-  "test-7.jpg",
-  "test-8.jpg",
-  "test-9.jpg",
-  "test-10.jpg"
- ],
  "credits": [
   "Aloe, bitter melon, Chinese okra, eggplant, grape and other pictures on a plain white background: H-E-B product photos.",
   "Store photos: Grocery Store Dataset by Marcus Klasson, MIT License. Most other photos: public domain, from the PD12M collection.",

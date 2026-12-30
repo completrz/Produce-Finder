@@ -31,10 +31,10 @@ for v in (0,1,2,3): k,n,f=L(f'feat{v}6.npz'); _ix=[i for i,x in enumerate(k) if 
 # split bitter melon into the smooth and the spiky Indian kind; later sets
 IB={'Indian-Bitter-Melon'}
 rows=[(v,k,F,[(IB,)+tuple(i[1:]) if 'Bitter_Gourd' in x else i for x,i in zip(k,I)]) for v,k,F,I in rows]
-for t in '9AB':
+for t in '9ABC':
     if os.path.exists(f'feat3{t}.npz'):
         NN={k:(set(l),sp) for k,_,l,sp in json.load(open(PX+f'n{t}.json'))}
-        for v in (0,1,2,3): k,n,f=L(f'feat{v}{t}.npz'); add(v,k,f,lambda k:(NN[k][0],NN[k][1],'q',False,1))
+        for v in (0,1,2,3): k,n,f=L(f'feat{v}{t}.npz'); _h=os.environ.get('HOLD'); _ix=[i for i,x in enumerate(k) if not(_h and x.startswith('q/ME_'+_h+'_'))]; k=[k[i] for i in _ix]; f=f[_ix]; add(v,k,f,lambda k:(NN[k][0],NN[k][1],'q',False,1))
 # test photos: whole+middle; drop training photos that are near-copies of any test photo (new sets reuse public photos)
 nz=lambda f:torch.nn.functional.normalize(f,dim=1)
 TE=[]
@@ -99,7 +99,7 @@ def user(r,name):
     G=['Leek','Cantaloupe','Boniato','Opo','Opo']; t=r.topk(5).indices
     for g,n in enumerate(['Leek','Cantaloupe','Boniato','Opo','Opo (new file)']):
         y=t[g*16:g*16+16]; h=y==X[G[g]]; print(name,'YOURS',n,'as sent:',[K[j] for j in y[0]],'| 16 altered: 1st %d, top3 %d, top5 %d'%(h[:,0].sum(),h[:,:3].any(1).sum(),h.any(1).sum()))
-HN=[os.path.basename(p)[:-4] for p in sorted(__import__('glob').glob('../heb/*.png'))]
+HN=[os.path.basename(p)[:-4] for p in sorted(__import__('glob').glob('../heb/*.png'))]; HN=[n for n in HN if n not in('serrano','taro','persimmon','russet')]
 HT=dict(aloe='Aloe',anaheim='Anaheim',baby_bok_choy='Bok-Choy',bitter_melon='Bitter-Melon',black_plum='Plum',bok_choy='Bok-Choy',calabaza='Calabaza',chayote='Chayote',chinese_eggplant='Chinese-Eggplant',chinese_okra='Chinese-Okra',fenugreek='Fenugreek',indian_bitter_melon='Indian-Bitter-Melon',indian_eggplant='Indian-Eggplant',jicama='Jicama',napa='Napa',navel_orange='Orange',okra='Okra',plantain='Plantain',red_grapes='Grape',rhubarb='Rhubarb',sugarcane='Sugarcane',turnip='Turnip',white_grapes='Grape')
 def heb(r,name):
     t=r.topk(5).indices; tot=np.zeros(3); s1=np.zeros(3)

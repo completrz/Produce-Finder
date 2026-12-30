@@ -88,8 +88,6 @@ $('shut').onclick=closeCam; $('camera').onclose=stopCam;
 document.addEventListener('visibilitychange',()=>{if(document.hidden) closeCam()});
 
 for(const i of ['cam','lib']) $(i).onchange=e=>{const f=e.target.files[0]; if(f){const r=new FileReader();r.onload=()=>scan(r.result);r.readAsDataURL(f)} e.target.value=''};
-$('tries').innerHTML=D.tries.map((t,i)=>`<button data-i="${i}" aria-label="Test photo ${i+1}"><img src="${t}" alt=""></button>`).join('');
-$('tries').onclick=e=>{const b=e.target.closest('button'); if(b) scan(D.tries[b.dataset.i])};
 
 $('credits').innerHTML=D.credits.map(c=>`<p>${esc(c)}</p>`).join('');
 

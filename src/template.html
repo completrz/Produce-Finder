@@ -27,9 +27,6 @@ header p{color:#ffe9e6;margin-top:12px}
 .busy .pick{opacity:.6;pointer-events:none}
 #status:empty{margin:0}
 #status{margin-top:12px;color:#ffe9e6}
-.tries{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:6px -4px 0}
-.tries button{flex:none;padding:0;border:0;background:none;min-height:0;line-height:0}
-.tries img{width:76px;height:76px;object-fit:cover;border-radius:8px}
 .lead{display:flex;gap:16px;align-items:center;margin-bottom:16px}
 .lead img{width:112px;height:112px;object-fit:cover;border-radius:10px;flex:none}
 .lead p{color:var(--mute)}
@@ -76,8 +73,6 @@ footer{padding-top:8px;padding-bottom:32px;font-size:14px}footer summary{min-hei
 <label class="pick">Take photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
 <label class="pick">Choose photo<input type="file" id="lib" accept="image/*"></label></div>
 <p id="status" role="status">Loading the recognizer…</p>
-<p>Try a test photo:</p>
-<div class="tries" id="tries"></div>
 </div></header>
 <dialog id="camera" aria-label="Camera"><video id="lens" playsinline muted autoplay></video><div class="shoot"><button id="shut">Cancel</button><button id="snap" aria-label="Take the photo"></button><button id="flip">Switch camera</button></div></dialog>
 <main>
