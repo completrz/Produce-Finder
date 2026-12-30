@@ -16,15 +16,15 @@ Measured on photos the model did not train on. "Top 5" means the right item was 
 | Photos | Count | First choice | Top 3 | Top 5 |
 |---|---|---|---|---|
 | Everyday photos | 2,679 | 74% | 87% | 90% |
-| Opo squash, from a source not used in training | 90 | 81% | 100% | 100% |
+| Opo squash, from a source not used in training | 90 | 84% | 100% | 100% |
 | Swedish store photos | 1,704 | 89% | 98% | 99% |
-| Store product pictures of less common produce (plain background) | 18 | 94% | 100% | 100% |
+| Store product pictures of less common produce (plain background) | 21 | 90% | 100% | 100% |
 
-The 18 product pictures were not trained on, but versions of the model were compared on them, so that row is optimistic. Five more product pictures (fenugreek, Anaheim pepper, calabaza, plantain, smooth bitter melon) were used in training, pasted on scanner-like backgrounds, so they cannot be used as a test. Single-item photos and piles score about the same (93% and 95% in the top 3).
+The 21 product pictures were not trained on, but versions of the model were compared on them, so that row is optimistic. Six more product pictures (fenugreek, serrano, Anaheim pepper, calabaza, plantain, smooth bitter melon) were used in training, pasted on scanner-like backgrounds, so they cannot be used as a test. Single-item photos and piles score about the same (93% and 95% in the top 3).
 
 The everyday photos include cooked dishes and growing plants, and a photo labelled only "apple" counts as right for any apple. **It has not been tested at a real register**, so do not quote these numbers as checkout accuracy.
 
-The camera covers 156 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Fenugreek was learned from a single picture, and Anaheim peppers, calabaza and ridged Chinese okra from very few, so real ones may still be missed. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, malanga and mamey are search only. For Chinese and Indian eggplant, regular bok choy, red and green grapes, Indian bitter melon, fenugreek and sugar cane, the app shows the code from H-E-B's customer-facing product pages in place of the standard one. Search covers 1,081 standard codes.
+The camera covers 156 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Fenugreek was learned from a single picture, and Anaheim and serrano peppers, calabaza and ridged Chinese okra from very few, so real ones may still be missed. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, malanga and mamey are search only. For Chinese and Indian eggplant, regular bok choy, red and green grapes, Indian bitter melon, fenugreek and sugar cane, the app shows the code from H-E-B's customer-facing product pages in place of the standard one. Search covers 1,081 standard codes.
 
 Boniato was learned from only 8 real photos plus sweet potato photos recoloured to its magenta skin, and tested on 4. Treat it as likely, not proven.
 

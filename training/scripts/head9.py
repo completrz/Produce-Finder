@@ -31,7 +31,7 @@ for v in (0,1,2,3): k,n,f=L(f'feat{v}6.npz'); _ix=[i for i,x in enumerate(k) if 
 # split bitter melon into the smooth and the spiky Indian kind; later sets
 IB={'Indian-Bitter-Melon'}
 rows=[(v,k,F,[(IB,)+tuple(i[1:]) if 'Bitter_Gourd' in x else i for x,i in zip(k,I)]) for v,k,F,I in rows]
-for t in '9A':
+for t in '9AB':
     if os.path.exists(f'feat3{t}.npz'):
         NN={k:(set(l),sp) for k,_,l,sp in json.load(open(PX+f'n{t}.json'))}
         for v in (0,1,2,3): k,n,f=L(f'feat{v}{t}.npz'); add(v,k,f,lambda k:(NN[k][0],NN[k][1],'q',False,1))
