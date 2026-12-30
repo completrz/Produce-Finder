@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Produce Finder</title>
+<meta name="claude:search" content="A produce code lookup app for grocery cashiers. Take or choose a photo of a fruit or vegetable and it shows the three closest matches with their PLU codes, or search the standard code list by name or number. Red and white phone app with large code numbers. Also known as a PLU scanner or produce identifier.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171212);--ink:light-dark(#231a1a,#f7efee);--soft:light-dark(#f7efed,#2a1f1f);--line:light-dark(#dccfcc,#4d3b3a);--mute:light-dark(#66534f,#c4b1ad);--brand:light-dark(#cf1020,#a50d1a);--red:light-dark(#231a1a,#fff);--go:light-dark(#cf1020,#e0202f);--goink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.code{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:30px}h3{font-size:25px}p{margin:0;max-width:66ch}
+[hidden]{display:none!important}
+.band{padding:22px max(5vw,16px)}.in{max-width:1000px;margin:auto}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px}
+:focus-visible,.pick:focus-within{outline:3px solid var(--red);outline-offset:2px}
+header :focus-visible,header .pick:focus-within{outline-color:#fff}
+.first .code,.big .code{color:light-dark(#b50d1b,#ff9d95)}
+#tag{font-size:15px;margin:0 0 6px}
+header{background:var(--brand);color:#fff}
+header p{color:#ffe9e6;margin-top:4px}
+.picks{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;margin-top:18px}
+.pick{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border-radius:10px;font-weight:600;font-size:19px;text-align:center;background:#fff;color:#b50d1b;padding:8px}
+.pick+.pick{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffb9b3}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.busy .pick{opacity:.6;pointer-events:none}
+#status{margin-top:12px;min-height:1.5em;color:#ffe9e6}
+.tries{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:6px -4px 0}
+.tries button{flex:none;padding:0;border:0;background:none;min-height:0;line-height:0}
+.tries img{width:76px;height:76px;object-fit:cover;border-radius:8px}
+.lead{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.lead img{width:112px;height:112px;object-fit:cover;border-radius:10px;flex:none}
+.lead p{color:var(--mute)}
+.seg{display:inline-flex;border-radius:10px;background:var(--soft);padding:4px;margin-bottom:14px}
+.seg button{border:0;background:none;padding:0 20px;font-weight:600}
+.seg [aria-pressed=true]{background:var(--go);color:var(--goink)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0}
+.row img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.row.first{background:var(--soft);border:0;border-radius:12px;padding:14px;margin-bottom:6px}
+.row.plain{grid-template-columns:minmax(0,1fr) auto;padding:9px 0}
+.row small{display:block;color:var(--mute);font-size:15px;line-height:1.35}
+.codes{text-align:right;display:grid;gap:4px}
+.codes div{white-space:nowrap}
+.codes span{color:var(--mute);font-size:15px;margin-right:8px}
+.code{font-weight:700;font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.first .code{font-size:38px}.plain .code{font-size:25px}
+.plain b{font-weight:600}
+.txt{border:2px solid var(--line);background:none;padding:0 16px;font-weight:600}
+.big{background:var(--soft);border-radius:12px;padding:18px;margin:14px 0 20px}
+.big>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:8px 0}
+.big>div:first-child{border:0}.big .code{font-size:clamp(54px,15vw,84px)}
+input[type=search],textarea{width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;min-height:54px;font-size:18px}
+textarea{padding:12px 14px;min-height:120px;margin:10px 0}
+#search label{display:block;margin-bottom:10px}
+#hits{margin-top:8px}
+.about{background:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}
+.facts b{display:block;font:700 44px/1 "Barlow Condensed",sans-serif}
+.facts span{display:block;font-size:16px;color:var(--mute);line-height:1.35;margin-top:4px}
+.about p+p{margin-top:10px}details{border-top:1px solid var(--line);margin-top:18px}
+summary{min-height:48px;padding:11px 0;font-weight:600;cursor:pointer}
+@media(max-width:430px){.row{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.row img{width:60px;height:60px}.row.first{padding:12px}.facts{gap:12px}.facts b{font-size:36px}.first .code{font-size:34px}}
+</style></head><body>
+<header class="band"><div class="in">
+<p id="tag">Concept for H-E-B cashiers. Not an official H-E-B app.</p>
+<h1>Produce Finder</h1><p>Take a photo of one item to get its name and code.</p>
+<div class="picks" id="picks">
+<label class="pick">Take photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
+<label class="pick">Choose photo<input type="file" id="lib" accept="image/*"></label></div>
+<p id="status" role="status">Loading the recognizer…</p>
+<p>No produce handy? Try one of these test photos:</p>
+<div class="tries" id="tries"></div>
+</div></header>
+<main>
+<section class="band" id="result" hidden><div class="in">
+<div class="lead"><img id="shot" alt="Your photo"><div><h2 id="rt"></h2><p id="rp"></p></div></div>
+<div class="seg" role="group" aria-label="Growing type"><button data-org="0" aria-pressed="true">Regular</button><button data-org="1" aria-pressed="false">Organic</button></div>
+<div id="matches"></div>
+<button class="txt" id="none">None of these, search instead</button>
+</div></section>
+<section class="band" id="detail" hidden><div class="in">
+<button class="txt" id="back">Back</button>
+<h2 id="dn" style="margin-top:18px" tabindex="-1"></h2>
+<div class="seg" style="margin:12px 0 0" role="group" aria-label="Growing type"><button data-org="0" aria-pressed="true">Regular</button><button data-org="1" aria-pressed="false">Organic</button></div>
+<div class="big" id="dc"></div>
+<h3 id="dh">Other kinds</h3><div id="dr"></div>
+</div></section>
+<section class="band" id="search"><div class="in">
+<label for="q"><h2>Search every code</h2></label>
+<input type="search" id="q" placeholder="Name or number, like jalapeno or 4011" autocomplete="off">
+<div class="seg" id="qorg" hidden style="margin:12px 0 0" role="group" aria-label="Growing type"><button data-org="0" aria-pressed="true">Regular</button><button data-org="1" aria-pressed="false">Organic</button></div>
+<div id="hits"></div>
+</div></section>
+<section class="band about"><div class="in">
+<h2>About this pilot</h2>
+<div class="facts" id="facts"></div>
+<p>Recognition runs inside this page on the phone. Photos are not uploaded, and nobody needs an account or an AI subscription.</p>
+<p id="limits"></p>
+<details><summary>What the camera recognizes</summary><p id="knows"></p></details>
+<details><summary>Add your store's own codes</summary>
+<p>Paste one item per line: code, then a comma, then the name. These show first in search and are saved on this device only.</p>
+<textarea id="own" aria-label="Store codes" placeholder="3170, Store guacamole kit"></textarea>
+<button class="txt" id="save">Save store codes</button> <span id="saved" role="status"></span></details>
+<details><summary>Sources</summary><p>Codes: a public copy of the IFPS standard PLU list, dated 2024. Check them against the store's own list before use. Photos: Grocery Store Dataset by Marcus Klasson and others, MIT license. Base model: MobileNetV3 from the timm project.</p></details>
+</div></section>
+</main>
+<script type="application/json" id="data">/*DATA*/</script>
+<script type="text/plain" id="wasm">/*WASM*/</script>
+<script type="text/plain" id="model">/*MODEL*/</script>
+<script>/*ORT*/</script>
+<script>/*APP*/</script>
+</body></html>
