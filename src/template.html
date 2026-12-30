@@ -13,20 +13,20 @@ h1,h2,h3,.code{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-hei
 h1{font-size:34px}h2{font-size:30px}h3{font-size:25px}p{margin:0;max-width:66ch}
 [hidden]{display:none!important}
 .band{padding:22px max(5vw,16px)}.in{max-width:1000px;margin:auto}
-button,input,textarea{font:inherit;color:inherit}
+button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:8px}
 :focus-visible,.pick:focus-within{outline:3px solid var(--red);outline-offset:2px}
 header :focus-visible,header .pick:focus-within{outline-color:#fff}
 .first .code,.big .code{color:light-dark(#b50d1b,#ff9d95)}
-#tag{font-size:15px;margin:0 0 6px}
 header{background:var(--brand);color:#fff}
-header p{color:#ffe9e6;margin-top:4px}
+header p{color:#ffe9e6;margin-top:12px}
 .picks{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;margin-top:18px}
 .pick{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border-radius:10px;font-weight:600;font-size:19px;text-align:center;background:#fff;color:#b50d1b;padding:8px}
 .pick+.pick{background:none;color:#fff;box-shadow:inset 0 0 0 2px #ffb9b3}
 .pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .busy .pick{opacity:.6;pointer-events:none}
-#status{margin-top:12px;min-height:1.5em;color:#ffe9e6}
+#status:empty{margin:0}
+#status{margin-top:12px;color:#ffe9e6}
 .tries{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:6px -4px 0}
 .tries button{flex:none;padding:0;border:0;background:none;min-height:0;line-height:0}
 .tries img{width:76px;height:76px;object-fit:cover;border-radius:8px}
@@ -51,26 +51,18 @@ header p{color:#ffe9e6;margin-top:4px}
 .big{background:var(--soft);border-radius:12px;padding:18px;margin:14px 0 20px}
 .big>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:8px 0}
 .big>div:first-child{border:0}.big .code{font-size:clamp(54px,15vw,84px)}
-input[type=search],textarea{width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;min-height:54px;font-size:18px}
-textarea{padding:12px 14px;min-height:120px;margin:10px 0}
+input[type=search]{width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;min-height:54px;font-size:18px}
 #search label{display:block;margin-bottom:10px}
 #hits{margin-top:8px}
-.about{background:var(--soft)}
-.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:18px 0}
-.facts b{display:block;font:700 44px/1 "Barlow Condensed",sans-serif}
-.facts span{display:block;font-size:16px;color:var(--mute);line-height:1.35;margin-top:4px}
-.about p+p{margin-top:10px}details{border-top:1px solid var(--line);margin-top:18px}
-summary{min-height:48px;padding:11px 0;font-weight:600;cursor:pointer}
-@media(max-width:430px){.row{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.row img{width:60px;height:60px}.row.first{padding:12px}.facts{gap:12px}.facts b{font-size:36px}.first .code{font-size:34px}}
+@media(max-width:430px){.row{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.row img{width:60px;height:60px}.row.first{padding:12px}.first .code{font-size:34px}}
 </style></head><body>
 <header class="band"><div class="in">
-<p id="tag">Concept for H-E-B cashiers. Not an official H-E-B app.</p>
-<h1>Produce Finder</h1><p>Take a photo of one item to get its name and code.</p>
+<h1>Produce Finder</h1>
 <div class="picks" id="picks">
 <label class="pick">Take photo<input type="file" id="cam" accept="image/*" capture="environment"></label>
 <label class="pick">Choose photo<input type="file" id="lib" accept="image/*"></label></div>
 <p id="status" role="status">Loading the recognizer…</p>
-<p>No produce handy? Try one of these test photos:</p>
+<p>Try a test photo:</p>
 <div class="tries" id="tries"></div>
 </div></header>
 <main>
@@ -92,18 +84,6 @@ summary{min-height:48px;padding:11px 0;font-weight:600;cursor:pointer}
 <input type="search" id="q" placeholder="Name or number, like jalapeno or 4011" autocomplete="off">
 <div class="seg" id="qorg" hidden style="margin:12px 0 0" role="group" aria-label="Growing type"><button data-org="0" aria-pressed="true">Regular</button><button data-org="1" aria-pressed="false">Organic</button></div>
 <div id="hits"></div>
-</div></section>
-<section class="band about"><div class="in">
-<h2>About this pilot</h2>
-<div class="facts" id="facts"></div>
-<p>Recognition runs inside this page on the phone. Photos are not uploaded, and nobody needs an account or an AI subscription.</p>
-<p id="limits"></p>
-<details><summary>What the camera recognizes</summary><p id="knows"></p></details>
-<details><summary>Add your store's own codes</summary>
-<p>Paste one item per line: code, then a comma, then the name. These show first in search and are saved on this device only.</p>
-<textarea id="own" aria-label="Store codes" placeholder="3170, Store guacamole kit"></textarea>
-<button class="txt" id="save">Save store codes</button> <span id="saved" role="status"></span></details>
-<details><summary>Sources</summary><p>Codes: a public copy of the IFPS standard PLU list, dated 2024. Check them against the store's own list before use. Photos: Grocery Store Dataset by Marcus Klasson and others, MIT license. Base model: MobileNetV3 from the timm project.</p></details>
 </div></section>
 </main>
 <script type="application/json" id="data">/*DATA*/</script>

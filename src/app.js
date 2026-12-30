@@ -3,10 +3,10 @@ const $=i=>document.getElementById(i), D=JSON.parse($('data').textContent);
 // D.items: [{name, img, codes:[[label,plu]], group}]  D.plu: [[plu, name, note, group]]
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const NOT=D.items.length, common=new Set(D.items.flatMap(t=>t.codes.map(c=>c[1])));
-let org=false, last=null, open=null, sess=null, store=[];
+let org=false, last=null, open=null, sess=null;
 const num=c=>org&&/^[34]\d{3}$/.test(c)?'9'+c:c;
 const codes=l=>l.map(([k,c])=>`<div>${k?`<span>${esc(k)}</span>`:''}<b class="code">${num(c)}</b></div>`).join('');
-const plain=([c,n,note,g])=>`<div class="row plain"><span><b>${esc(n)}</b>${note?`<small>${esc(note)}</small>`:''}</span><b class="code">${esc(g==='store'?c:num(c))}</b></div>`;
+const plain=([c,n,note])=>`<div class="row plain"><span><b>${esc(n)}</b>${note?`<small>${esc(note)}</small>`:''}</span><b class="code">${num(c)}</b></div>`;
 
 // ---- recognizer ----
 async function unpack(id){
@@ -19,7 +19,7 @@ const ready=(async()=>{
   const [w,m]=await Promise.all([unpack('wasm'),unpack('model')]);
   ort.env.wasm.numThreads=1; ort.env.wasm.wasmBinary=w; ort.env.logLevel='error';
   sess=await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm']});
-  $('status').textContent='Ready. Works best with one item filling the photo.';
+  $('status').textContent=''; window.__ready=true;
 })();
 ready.catch(e=>{console.error(e);$('status').textContent='Photo recognition could not start on this device. Search below still works.'});
 
@@ -48,7 +48,7 @@ async function scan(url){
     $('rt').textContent=none?'This may not be loose produce':top[1]<D.sure?'Not sure, check these':'Closest matches';
     $('rp').textContent=none?'Closest guesses are below. Try another photo or search by name.':top[1]<D.sure?'Compare the pictures, or retake the photo closer up.':'Tap the one that matches the item.';
     open=null; org=false; $('q').value=''; draw(); $('result').scrollIntoView({block:'start'});
-    $('status').textContent='Ready for the next item.';
+    $('status').textContent='';
   }catch(e){ console.error(e); $('status').textContent=sess?'That photo could not be opened. Try another one.':'Photo recognition could not start on this device. Search below still works.'; }
   $('picks').classList.remove('busy');
 }
@@ -77,27 +77,16 @@ const stem=w=>w.length>3?w.replace(/(oes|ies|s)$/,x=>x==='oes'?'o':x==='ies'?'y'
 function find(){
   const q=fold($('q').value.trim()); $('qorg').hidden=!q; if(!q){$('hits').innerHTML='';return}
   const ws=q.split(/[\s,]+/).map(stem), nine=/^9\d{4}$/.test(q)?q.slice(1):null, r=[];
-  for(const p of [...store,...D.plu]){
-    const n=p.key??=fold(p[1]+' '+(p[2]||'')), i=p[3]==='store'?0:1;
-    if(p[0].startsWith(nine||q)) r.push([i,p]);
-    else if(ws.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[^a-z0-9]/g,'.')).test(n))) r.push([i*2+(n.startsWith(ws[0])?0:1)+(common.has(p[0])?0:.5)+n.length/1000,p]);
+  for(const p of D.plu){
+    const n=p.key??=fold(p[1]+' '+(p[2]||''));
+    if(p[0].startsWith(nine||q)) r.push([1,p]);
+    else if(ws.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[^a-z0-9]/g,'.')).test(n))) r.push([2+(n.startsWith(ws[0])?0:1)+(common.has(p[0])?0:.5)+n.length/1000,p]);
   }
   r.sort((a,b)=>a[0]-b[0]);
   $('hits').innerHTML=r.length?r.slice(0,40).map(x=>plain(x[1])).join('')+(r.length>40?`<p>Showing 40 of ${r.length}. Add another word to narrow it down.</p>`:''):'<p style="padding:14px 0">No code found. Try a shorter word, or ask a lead.</p>';
 }
 $('q').oninput=find;
 
-// ---- store codes (this device only) ----
-const parse=t=>t.split('\n').map(l=>l.match(/^\s*(\d{3,6})\s*[,\t]\s*(.+?)\s*$/)).filter(Boolean).map(m=>[m[1],m[2],'Store code','store']);
-try{$('own').value=localStorage.getItem('storeCodes')||''}catch{}
-store=parse($('own').value);
-$('save').onclick=()=>{ store=parse($('own').value); let ok=true; try{localStorage.setItem('storeCodes',$('own').value)}catch{ok=false}
-  const bad=$('own').value.split('\n').filter(l=>l.trim()).length-store.length;
-  $('saved').textContent=`${store.length} saved${bad?`, ${bad} lines could not be read`:''}${ok?'':' until you close this page'}.`; find(); };
-
-$('facts').innerHTML=D.facts.map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
-$('limits').textContent=D.limits;
-$('knows').textContent=D.items.map(t=>t.name).sort().join(', ')+'.';
 draw();
 window.__predict=predict; // used by the accuracy test
 }
