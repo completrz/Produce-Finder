@@ -13,7 +13,7 @@ ITEMS.update({
 'Jalapeno':('Jalapeno','PEPPERS (CAPSICUMS)',O('4693'),'Green'),'Serrano':('Serrano pepper',P,O('4709')),'Habanero':('Habanero',P,O('3125')),'Poblano':('Poblano pepper',P,O('4705')),
 'Okra':('Okra','OKRA',O('4655')),'Daikon':('Daikon','DAIKON',O('4598')),'Tomatillo':('Tomatillo','TOMATOES',O('4801')),'Nopales':('Nopales','CACTUS LEAVES (Nopales/Cactus Pads)',O('4558')),
 'Prickly-Pear':('Prickly pear','CACTUS PEAR (PRICKLY PEAR)',O('4255')),'Kale':('Kale','KALE',O('4627')),'Collards':('Collard greens','GREENS',O('4614')),'Plantain':('Plantain','BANANAS',O('4235')),
-'Persimmon':('Persimmon','PERSIMMON',[['Regular','4427'],['Japanese','4428']]),'Dragon-Fruit':('Dragon fruit','PITAHAYA',O('3040')),'Celery':('Celery','CELERY',S('4070','4583')),'Broccoli':('Broccoli','BROCCOLI',[['','4060'],['Florettes','4548']]),
+'Persimmon':('Persimmon','PERSIMMON',O('4428')),'Dragon-Fruit':('Dragon fruit','PITAHAYA',O('3040')),'Celery':('Celery','CELERY',S('4070','4583')),'Broccoli':('Broccoli','BROCCOLI',[['','4060'],['Florettes','4548']]),
 'Cauliflower':('Cauliflower','CAULIFLOWER',S('4079','4572')),'Radish':('Radish','RADISH',O('4089'),'Bunch, red'),'Turnip':('Turnip','TURNIP',O('4811')),'Rutabaga':('Rutabaga','RUTABAGAS (SWEDE)',O('4747')),
 'Artichoke':('Artichoke','ARTICHOKES',S('4516','4084')),'Fennel':('Fennel','FENNEL',O('4515')),'Lychee':('Lychee','LYCHEES',O('4309')),'Guava':('Guava','GUAVA',O('4299')),
 'Butternut':('Butternut squash',SQ,O('4759')),'Acorn':('Acorn squash',SQ,O('4750')),'Spaghetti':('Spaghetti squash',SQ,O('4776')),'Kabocha':('Kabocha',SQ,O('4769')),'Pattypan':('Pattypan squash',SQ,O('4773')),'Yellow-Squash':('Yellow squash',SQ,[['Straightneck','4782'],['Crookneck','4784']]),
@@ -38,7 +38,7 @@ ITEMS.update({'Anaheim':('Anaheim pepper','PEPPERS (CAPSICUMS)',O('4677')),'Aloe
 ITEMS['Bitter-Melon']=('Bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',O('4783'),'Smooth, rounded bumps')
 ITEMS['Indian-Bitter-Melon']=('Indian bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',[],'Spiky bumps')
 # In the training photos "honeydew" is mostly the yellow canary melon, so both are shown
-ITEMS['Honeydew-Melon']=('Honeydew or canary melon','MELON',[['Honeydew','4034'],['Canary','4317']],'Pale green or yellow')
+ITEMS['Honeydew-Melon']=('Honeydew','MELON',O('4034'),'Pale and smooth')
 # Codes shown on H-E-B's own product pages where they differ from the published list: key -> [label, H-E-B code, published code or '']
 STORE={'Bok-Choy':[['Regular','4874','4545']],'Chinese-Eggplant':[['','6077','3089']],'Grape':[['Green','3343','4022'],['Red','3344','4023']],
 'Indian-Eggplant':[['','7175','']],'Fenugreek':[['','6855','']],'Sugarcane':[['Barcode','4122053233','4790']],'Indian-Bitter-Melon':[['','3215','4783']]}

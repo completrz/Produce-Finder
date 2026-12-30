@@ -174,7 +174,7 @@
   "Mango.jpg",
   "Cantaloupe.jpg",
   "Galia-Melon.jpg",
-  "Honeydew-Melon--Honeydew.jpg",
+  "Honeydew-Melon.jpg",
   "Watermelon--Seeded.jpg",
   "Nectarine.jpg",
   "Orange.jpg",
@@ -201,7 +201,7 @@
   "Orange-Bell-Pepper.jpg",
   "Red-Bell-Pepper.jpg",
   "Yellow-Bell-Pepper.jpg",
-  "Potato--White.jpg",
+  "Potato--Russet.jpg",
   "Sweet-Potato.jpg",
   "Red-Beet--Loose.jpg",
   "Beef-Tomato.jpg",
@@ -213,7 +213,7 @@
   "McIntosh.jpg",
   "Opo.jpg",
   "Yuca.jpg",
-  null,
+  "Taro.jpg",
   "Jicama.jpg",
   "Chayote.jpg",
   "Bitter-Melon.jpg",
@@ -221,7 +221,7 @@
   "Cilantro.jpg",
   "Parsley--Curly.jpg",
   "Jalapeno.jpg",
-  null,
+  "Serrano.jpg",
   "Habanero.jpg",
   "Poblano.jpg",
   "Okra.jpg",
@@ -319,9 +319,6 @@
   "Indian-Bitter-Melon.jpg"
  ],
  "kinds": {
-  "Honeydew-Melon": {
-   "Honeydew": "Honeydew-Melon--Honeydew.jpg"
-  },
   "Watermelon": {
    "Seeded": "Watermelon--Seeded.jpg",
    "Seedless": "Watermelon--Seedless.jpg"
@@ -343,6 +340,7 @@
    "English": "Cucumber--English.jpg"
   },
   "Potato": {
+   "Russet": "Potato--Russet.jpg",
    "White": "Potato--White.jpg",
    "Yellow": "Potato--Yellow.jpg"
   },
@@ -357,9 +355,6 @@
   "Parsley": {
    "Curly": "Parsley--Curly.jpg",
    "Italian": "Parsley--Italian.jpg"
-  },
-  "Persimmon": {
-   "Japanese": "Persimmon.jpg"
   },
   "Broccoli": {
    "": "Broccoli.jpg",
