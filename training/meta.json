@@ -147,6 +147,7 @@
   "Sunchoke",
   "Rhubarb",
   "Sugarcane",
+  "Boniato",
   "Not-Produce"
  ],
  "scale": 0.95,
@@ -298,7 +299,8 @@
   "Turmeric.jpg",
   "Sunchoke.jpg",
   "Rhubarb.jpg",
-  null
+  null,
+  "Boniato.jpg"
  ],
  "samples": [
   "test-1.jpg",
@@ -314,6 +316,7 @@
  ],
  "credits": [
   "Store photos: Grocery Store Dataset by Marcus Klasson, MIT License. Most other photos: public domain, from the PD12M collection.",
+  "Opo squash: Vegetable Image Dataset by Ahmed, Mamun and Asif, CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0), cropped.",
   "Bok choy: \"bok choy & mustard salad\" by jules, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/stone-soup/7175229715",
   "Celery root: \"Celeriac at the Last Kits Farmers Market ! Yum! - 20101024_020.jpg\" by Roland Tanglao, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/roland/5110993941",
   "Chayote: \"Chayote\" by Leslie Seaton, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/lacatholique/5200439731",
@@ -325,6 +328,7 @@
   "Nopales: \"Comida de Dioses (Verde 2)\" by Diógenes  ;), CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/diogeneselfilosofo/12603196315",
   "Parsnip: \"Panais et navets\" by Frédérique Voisin-Demery, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/vialbost/6211953380",
   "Pattypan squash: \"Patty Pan Squash\" by Clyde Robinson, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/crobj/3473498502",
-  "Radicchio: \"Palla Rossa Radicchio\" by Squirrel Nation, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/squirrelnation/14728216109"
+  "Radicchio: \"Palla Rossa Radicchio\" by Squirrel Nation, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/squirrelnation/14728216109",
+  "Sweet potato: \"Sweet potatoes\" by Michaela Weingartova, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/131820449@N05/16560833633"
  ]
 }

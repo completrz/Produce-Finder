@@ -30,7 +30,8 @@ ITEMS.update({
 'Roma':('Roma tomato','TOMATOES',O('4087')),'Cherry-Tomato':('Cherry tomato','TOMATOES',O('4796')),'Mushroom':('White mushroom','MUSHROOMS',O('4085')),'Shiitake':('Shiitake','MUSHROOMS',O('4651')),'Oyster-Mushroom':('Oyster mushroom','MUSHROOMS',O('4649')),
 'Kohlrabi':('Kohlrabi','KOHLRABI',O('4628')),'Horseradish':('Horseradish','HORSERADISH ROOT',O('4625')),'Turmeric':('Turmeric','',[]),'Sunchoke':('Sunchoke','SUNCHOKES (JERUSALEM ARTICHOKES)',O('4791')),
 'Rhubarb':('Rhubarb','RHUBARB',O('4745')),'Sugarcane':('Sugar cane','SUGAR CANE',O('4790'))})
-ITEMS['Sweet-Potato']=('Sweet potato','SWEET POTATO/YAM/KUMARA',S('4074','4817'),'Boniato is 4546')
+ITEMS['Sweet-Potato']=('Sweet potato','SWEET POTATO/YAM/KUMARA',O('4816'),'Orange inside')
+ITEMS['Boniato']=('Boniato','BONIATO',O('4546'),'Purple-red skin, white inside')
 # In the training photos "honeydew" is mostly the yellow canary melon, so both are shown
 ITEMS['Honeydew-Melon']=('Honeydew or canary melon','MELON',[['Honeydew','4034'],['Canary','4317']],'Pale green or yellow')
 def check(T):

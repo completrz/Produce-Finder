@@ -16,3 +16,5 @@ for k,n in _S.items():
     if v: SYN[k]=v
 _bad=re.compile('ocarina|apteryx|New Zealander|linden|whisk|candy|salt|juice|sauce|pie|soup|oil|vodka|bread')
 SYN={k:[i for i in v if not _bad.search(D[i])] for k,v in SYN.items() if k in _I}; SYN={k:v for k,v in SYN.items() if v}
+
+SYN['Boniato']=SYN['Sweet-Potato']

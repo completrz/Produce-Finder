@@ -16,11 +16,14 @@ Measured on photos the model did not train on. "Top 5" means the right item was 
 | Photos | Count | First choice | Top 3 | Top 5 |
 |---|---|---|---|---|
 | Everyday photos | 2,679 | 74% | 86% | 90% |
-| Swedish store photos | 1,704 | 88% | 98% | 99% |
+| Opo squash, from a source not used in training | 90 | 80% | 100% | 100% |
+| Swedish store photos | 1,704 | 89% | 98% | 99% |
 
 The everyday photos include cooked dishes and growing plants, and a photo labelled only "apple" counts as right for any apple. **It has not been tested at a real register**, so do not quote these numbers as checkout accuracy.
 
-The camera covers 147 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, Anaheim peppers, malanga, mamey and calabaza are search only. Search covers 1,081 standard codes.
+The camera covers 148 items. These had very few training photos and are likely to be missed: poblano, jicama, taro, yuca, chayote, kabocha, celery root, lemongrass, horseradish, rutabaga, pattypan, spaghetti squash, arugula, endive, kohlrabi, tamarind, sunchoke, radicchio. Honeycrisp, Fuji, Envy and Cosmic Crisp apples, Anaheim peppers, malanga, mamey and calabaza are search only. Search covers 1,081 standard codes.
+
+Boniato was learned from only 8 real photos plus sweet potato photos recoloured to its magenta skin, and tested on 4. Treat it as likely, not proven.
 
 Check codes against the store's own list before using them at a register. Do not commit internal store codes to this public repository.
 
@@ -40,8 +43,9 @@ python3 src/site.py
 
 ## Sources
 
-- Training photos: [Open Images](https://storage.googleapis.com/openimages/web/index.html) (CC BY 2.0), [Grocery Store Dataset](https://github.com/marcusklasson/GroceryStoreDataset) (MIT, Marcus Klasson), [PD12M](https://huggingface.co/datasets/Spawning/PD12M) (public domain)
-- Pictures in the app: Grocery Store Dataset, PD12M, and 12 CC BY 2.0 photos credited at the bottom of the page
+- Training photos: [Open Images](https://storage.googleapis.com/openimages/web/index.html) (CC BY 2.0), [Grocery Store Dataset](https://github.com/marcusklasson/GroceryStoreDataset) (MIT, Marcus Klasson), [PD12M](https://huggingface.co/datasets/Spawning/PD12M) (public domain), Vegetable Image Dataset by Ahmed, Mamun and Asif (CC BY-SA 4.0; [copy used](https://huggingface.co/datasets/cc92yy3344/vegetable))
+- Opo test photos: [bottle gourd dataset](https://huggingface.co/datasets/InriaXagriscienceFM/bottle_gourd_cair_bgd_2025_annotated_for_bott_classification) (CC BY 4.0)
+- Pictures in the app: Grocery Store Dataset, PD12M, and Creative Commons photos credited at the bottom of the page
 - Base model: EfficientNetV2-S (ImageNet-21k) from [timm](https://github.com/huggingface/pytorch-image-models)
 - Runtime: [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), MIT
 - Font: Barlow, SIL Open Font License

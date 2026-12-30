@@ -34,6 +34,7 @@ if __name__=='__main__':
     f=files(); NEW=len(sys.argv)>2
     if NEW:
         import newmap; f=[x[:2] for x in newmap.rows()]
+        if sys.argv[2]=='n5': f=[(k,'../'+p) for k,p,_,sp in json.load(open('../n5.json')) if V<2 or sp=='tr']
         if sys.argv[2] in('pd','pq'): f=[('p/'+os.path.basename(q),'../'+q) for q,_,_ in json.load(open('../pdkeep.json' if sys.argv[2]=='pd' else '../pdnew.json'))]
     if V==9:   # scanner test: held-out items that can be cut out cleanly, placed on a scanner, whole photo
         import zlib; f=[x for x in f if (x[0].startswith('oi/') and zlib.crc32(x[0][3:].encode())%5==0) or x[0].startswith('g/test')]; f=[x for x in f if scene.cutout(Image.open(x[1]).convert('RGB')) is not None]
@@ -42,7 +43,7 @@ if __name__=='__main__':
     np.savez('head21k.npz',w=m.classifier.weight.detach().numpy(),b=m.classifier.bias.detach().numpy()); m.reset_classifier(0); m=m.to(memory_format=torch.channels_last)
     print(m.pretrained_cfg['mean'],m.pretrained_cfg['std'],len(f),flush=True); out=[]; t=time.time()
     with torch.inference_mode():
-        for n,b in enumerate(DataLoader(DS(f),64,num_workers=2)):
+        for n,b in enumerate(DataLoader(DS(f),64,num_workers=1)):
             with torch.autocast('cpu',torch.float32,enabled=False): out.append(m(((b.float()/255-.5)/.5).contiguous(memory_format=torch.channels_last)).half())
             if n%40==0: print(n*64,round(time.time()-t),flush=True)
-    SF={'pd':'p','pq':'q'}.get(sys.argv[2],'n') if NEW else ''; np.savez('feat%d%s.npz'%(V,SF),k=np.array([x[0] for x in f]),f=torch.cat(out).numpy())
+    SF={'pd':'p','pq':'q','n5':'5'}.get(sys.argv[2],'n') if NEW else ''; np.savez('feat%d%s.npz'%(V,SF),k=np.array([x[0] for x in f]),f=torch.cat(out).numpy())
