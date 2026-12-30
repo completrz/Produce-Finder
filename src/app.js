@@ -5,7 +5,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const NOT=D.items.length, common=new Set(D.items.flatMap(t=>t.codes.map(c=>c[1])));
 let org=false, last=null, open=null, sess=null;
 const num=c=>org&&/^[34]\d{3}$/.test(c)?'9'+c:c;
-const codes=l=>l.map(([k,c])=>`<div>${k?`<span>${esc(k)}</span>`:''}<b class="code">${num(c)}</b></div>`).join('');
+const codes=l=>!l.length?'<div><span>No standard code</span></div>':l.map(([k,c])=>`<div>${k?`<span>${esc(k)}</span>`:''}<b class="code">${num(c)}</b></div>`).join('');
 const plain=([c,n,note])=>`<div class="row plain"><span><b>${esc(n)}</b>${note?`<small>${esc(note)}</small>`:''}</span><b class="code">${num(c)}</b></div>`;
 
 // ---- recognizer ----
@@ -23,19 +23,29 @@ const ready=(async()=>{
 })();
 ready.catch(e=>{console.error(e);$('status').textContent='Photo recognition could not start on this device. Search below still works.'});
 
-function pixels(img){           // short side to 256, middle 224 square, same as training
-  let w=img.naturalWidth,h=img.naturalHeight,src=img; const k=256/Math.min(w,h);
-  const W=Math.round(w*k),H=Math.round(h*k), mk=(a,b)=>Object.assign(document.createElement('canvas'),{width:a,height:b});
-  while(w>2*W){ const c=mk(w=Math.round(w/2),h=Math.round(h/2)); c.getContext('2d').drawImage(src,0,0,w,h); src=c; }
-  const c=mk(224,224),x=c.getContext('2d',{willReadFrequently:true}); x.imageSmoothingQuality='high';
-  x.drawImage(src,-Math.round((W-224)/2),-Math.round((H-224)/2),W,H);
-  const p=x.getImageData(0,0,224,224).data,o=new Float32Array(3*224*224),M=[.485,.456,.406],S=[.229,.224,.225];
-  for(let i=0;i<224*224;i++) for(let j=0;j<3;j++) o[j*224*224+i]=(p[i*4+j]/255-M[j])/S[j];
+const canvas=(a,b)=>Object.assign(document.createElement('canvas'),{width:a,height:b});
+function shrink(src,w,h,to){   // halve until close, so small details blend instead of breaking up
+  while(Math.min(w,h)>2*to){ const c=canvas(w=Math.round(w/2),h=Math.round(h/2)); c.getContext('2d').drawImage(src,0,0,w,h); src=c; }
+  return [src,w,h];
+}
+function views(img){           // the middle square and the whole photo, same as training
+  const [src,w,h]=shrink(img,img.naturalWidth,img.naturalHeight,224), N=224*224, o=new Float32Array(2*3*N);
+  const s=canvas(32,32).getContext('2d',{willReadFrequently:true}); s.imageSmoothingQuality='high'; s.drawImage(src,0,0,32,32);
+  const e=s.getImageData(0,0,32,32).data, sum=[0,0,0];
+  for(let k=0;k<32;k++) for(const [x,y] of [[k,0],[k,31],[0,k],[31,k]]) for(let j=0;j<3;j++) sum[j]+=e[(y*32+x)*4+j]/128;
+  const a=Math.min(w,h)*.9, m=Math.max(w,h);
+  for(let v=0;v<2;v++){
+    const x=canvas(224,224).getContext('2d',{willReadFrequently:true}); x.imageSmoothingQuality='high';
+    if(v){ const f=224/m; x.fillStyle=`rgb(${sum.map(Math.round)})`; x.fillRect(0,0,224,224); x.drawImage(src,(224-w*f)/2,(224-h*f)/2,w*f,h*f); }
+    else x.drawImage(src,(w-a)/2,(h-a)/2,a,a,0,0,224,224);
+    const p=x.getImageData(0,0,224,224).data;
+    for(let i=0;i<N;i++) for(let j=0;j<3;j++) o[(v*3+j)*N+i]=p[i*4+j]/127.5-1;
+  }
   return o;
 }
 async function predict(img){
   await ready;
-  const r=await sess.run({x:new ort.Tensor('float32',pixels(img),[1,3,224,224])}), z=[...r.y.data], m=Math.max(...z), e=z.map(v=>Math.exp((v-m)*D.scale)), t=e.reduce((a,b)=>a+b);
+  const r=await sess.run({x:new ort.Tensor('float32',views(img),[2,3,224,224])}), z=[...r.y.data], m=Math.max(...z), e=z.map(v=>Math.exp((v-m)*D.scale)), t=e.reduce((a,b)=>a+b);
   return e.map((v,i)=>[i,v/t]).sort((a,b)=>b[1]-a[1]);
 }
 async function scan(url){
@@ -60,8 +70,8 @@ $('tries').onclick=e=>{const b=e.target.closest('button'); if(b) scan(D.tries[b.
 function draw(){
   document.querySelectorAll('[data-org]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.org==='1')===org)));
   $('result').hidden=!last||open!==null; $('detail').hidden=open===null;
-  if(last) $('matches').innerHTML=last.filter(x=>x[0]!==NOT).slice(0,3).map(([i],n)=>{const t=D.items[i];
-    return `<button class="row ${n?'':'first'}" data-i="${i}"><img src="${t.img}" alt=""><span><h3>${esc(t.name)}</h3>${t.tip?`<small>${esc(t.tip)}</small>`:''}</span><span class="codes">${codes(t.codes)}</span></button>`}).join('');
+  if(last) $('matches').innerHTML=last.filter(x=>x[0]!==NOT).slice(0,D.show).map(([i],n)=>{const t=D.items[i];
+    return `<button class="row ${n?'':'first'}" data-i="${i}">${t.img?`<img src="${t.img}" alt="">`:'<i class="nopic">No photo</i>'}<span><h3>${esc(t.name)}</h3>${t.tip?`<small>${esc(t.tip)}</small>`:''}</span><span class="codes">${codes(t.codes)}</span></button>`}).join('');
   if(open!==null){ const t=D.items[open], own=new Set(t.codes.map(c=>c[1])), o=D.plu.filter(p=>p[3]===t.group&&!own.has(p[0]));
     $('dn').textContent=t.name; $('dc').innerHTML=codes(t.codes); $('dr').innerHTML=o.map(plain).join(''); $('dh').hidden=!o.length; }
   find();

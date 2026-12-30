@@ -1,0 +1,46 @@
+"""Everything the camera can name: key -> (name, IFPS commodity, codes, tip). Codes are checked against the PLU list by check()."""
+S=lambda a,b:[['Small',a],['Large',b]]
+O=lambda a:[['',a]]
+from codes import ITEMS as OLD
+ITEMS={k:v for k,v in OLD.items() if k not in('Anjou','Conference')}
+P='PEPPERS (CAPSICUMS)'; SQ='SQUASH'; L='LETTUCE'
+ITEMS.update({
+'Green-Pear':('Green pear','PEARS',[['Bartlett','4409'],['Anjou','4416']],'Large'),'Asian-Pear':('Asian pear','PEARS',O('4408'),'Brown'),
+'McIntosh':('McIntosh apple','APPLES',S('4152','4154')),
+'Opo':('Opo squash',SQ,O('3141')),'Yuca':('Yuca','YUCA ROOT/CASSAVA/MANIOC',O('4819')),'Taro':('Taro','TARO ROOT (DASHEEN)',S('4794','4795')),'Jicama':('Jicama','JICAMA/YAM BEAN',O('4626')),
+'Chayote':('Chayote','SQUASH',O('4761')),'Bitter-Melon':('Bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',O('4783')),'Celeriac':('Celery root','CELERY ROOT/CELERIAC',O('4585')),
+'Cilantro':('Cilantro','CILANTRO (CHINESE PARSLEY/CORIANDER)',O('4889')),'Parsley':('Parsley','PARSLEY',[['Curly','4899'],['Italian','4901']]),
+'Jalapeno':('Jalapeno','PEPPERS (CAPSICUMS)',O('4693'),'Green'),'Serrano':('Serrano pepper',P,O('4709')),'Habanero':('Habanero',P,O('3125')),'Poblano':('Poblano pepper',P,O('4705')),
+'Okra':('Okra','OKRA',O('4655')),'Daikon':('Daikon','DAIKON',O('4598')),'Tomatillo':('Tomatillo','TOMATOES',O('4801')),'Nopales':('Nopales','CACTUS LEAVES (Nopales/Cactus Pads)',O('4558')),
+'Prickly-Pear':('Prickly pear','CACTUS PEAR (PRICKLY PEAR)',O('4255')),'Kale':('Kale','KALE',O('4627')),'Collards':('Collard greens','GREENS',O('4614')),'Plantain':('Plantain','BANANAS',O('4235')),
+'Persimmon':('Persimmon','PERSIMMON',[['Regular','4427'],['Japanese','4428']]),'Dragon-Fruit':('Dragon fruit','PITAHAYA',O('3040')),'Celery':('Celery','CELERY',S('4070','4583')),'Broccoli':('Broccoli','BROCCOLI',[['','4060'],['Florettes','4548']]),
+'Cauliflower':('Cauliflower','CAULIFLOWER',S('4079','4572')),'Radish':('Radish','RADISH',O('4089'),'Bunch, red'),'Turnip':('Turnip','TURNIP',O('4811')),'Rutabaga':('Rutabaga','RUTABAGAS (SWEDE)',O('4747')),
+'Artichoke':('Artichoke','ARTICHOKES',S('4516','4084')),'Fennel':('Fennel','FENNEL',O('4515')),'Lychee':('Lychee','LYCHEES',O('4309')),'Guava':('Guava','GUAVA',O('4299')),
+'Butternut':('Butternut squash',SQ,O('4759')),'Acorn':('Acorn squash',SQ,O('4750')),'Spaghetti':('Spaghetti squash',SQ,O('4776')),'Kabocha':('Kabocha',SQ,O('4769')),'Pattypan':('Pattypan squash',SQ,O('4773')),'Yellow-Squash':('Yellow squash',SQ,[['Straightneck','4782'],['Crookneck','4784']]),
+'Pumpkin':('Pumpkin','PUMPKIN',O('4735')),'Pomelo':('Pomelo','GRAPEFRUIT',O('4279')),'Kumquat':('Kumquat','KUMQUAT',O('4303')),'Cherimoya':('Cherimoya','CHERIMOYA',O('4257')),'Star-Fruit':('Star fruit','CARAMBOLA (STARFRUIT)',O('4256')),
+'Grape':('Grapes','GRAPES',[['Green','4022'],['Red','4023']],'Seedless'),'Strawberry':('Strawberries','BERRIES',[['Pint','4028'],['Quart','4248']]),'Blueberry':('Blueberries','BERRIES',O('4240')),'Raspberry':('Raspberries','BERRIES',O('4054')),'Blackberry':('Blackberries','BERRIES',O('4239')),
+'Cherry':('Cherries','CHERRIES',O('4045')),'Fig':('Figs','FIGS',O('4266')),'Apricot':('Apricot','APRICOTS',S('4218','3302')),'Coconut':('Coconut','COCONUTS',O('4261')),'Jackfruit':('Jackfruit','JACKFRUIT',[['Green','3454'],['Yellow','3455']]),'Rambutan':('Rambutan','RAMBUTAN',O('3041')),
+'Quince':('Quince','QUINCE',O('4447')),'Durian':('Durian','',[]),'Mangosteen':('Mangosteen','MANGOSTEEN',O('3042')),'Longan':('Longan','LONGAN',O('4307')),'Tamarind':('Tamarind','TAMARIND',O('4448')),
+'Green-Bean':('Green beans','BEANS',O('4066')),'Snow-Pea':('Snow or snap peas','PEAS',[['Snow','4092'],['Snap','4675']]),'Corn':('Corn','CORN',[['Yellow','4078'],['White','4077']]),'Brussels':('Brussels sprouts','BRUSSELS SPROUTS',O('4550')),
+'Red-Cabbage':('Red cabbage','CABBAGE',O('4554')),'Savoy':('Savoy cabbage','CABBAGE',O('4555')),'Napa':('Napa cabbage','CABBAGE',O('4552')),'Bok-Choy':('Bok choy','BOK CHOY (PAK CHOI)',O('4545')),
+'Lettuce':('Lettuce',L,[['Iceberg','4061'],['Green leaf','4076']]),'Romaine':('Romaine',L,O('4640')),'Red-Leaf':('Red leaf lettuce',L,O('4075')),'Spinach':('Spinach','SPINACH',O('4090')),'Chard':('Chard','CHARD (SWISS CHARD)/SILVERBEET',O('4586')),
+'Arugula':('Arugula','ARUGULA/ROCKET',O('4884')),'Radicchio':('Radicchio','RADICCHIO',O('4738')),'Endive':('Belgian endive','BELGIAN ENDIVE (WITLOOF CHICORY)',O('4543')),
+'Basil':('Basil','BASIL',O('4885')),'Mint':('Mint','MINT',O('4896')),'Dill':('Dill','DILL',O('4891')),'Rosemary':('Rosemary','ROSEMARY',O('4903')),'Lemongrass':('Lemongrass','LEMONGRASS',O('4894')),
+'Parsnip':('Parsnip','PARSNIP',O('4672')),'Red-Onion':('Red onion','ONIONS',O('4082')),'Shallot':('Shallot','ONIONS',O('4662')),'Pearl-Onion':('Pearl onion','ONIONS',O('4660')),'Green-Onion':('Green onion','ONIONS',O('4068')),
+'Roma':('Roma tomato','TOMATOES',O('4087')),'Cherry-Tomato':('Cherry tomato','TOMATOES',O('4796')),'Mushroom':('White mushroom','MUSHROOMS',O('4085')),'Shiitake':('Shiitake','MUSHROOMS',O('4651')),'Oyster-Mushroom':('Oyster mushroom','MUSHROOMS',O('4649')),
+'Kohlrabi':('Kohlrabi','KOHLRABI',O('4628')),'Horseradish':('Horseradish','HORSERADISH ROOT',O('4625')),'Turmeric':('Turmeric','',[]),'Sunchoke':('Sunchoke','SUNCHOKES (JERUSALEM ARTICHOKES)',O('4791')),
+'Rhubarb':('Rhubarb','RHUBARB',O('4745')),'Sugarcane':('Sugar cane','SUGAR CANE',O('4790'))})
+ITEMS['Sweet-Potato']=('Sweet potato','SWEET POTATO/YAM/KUMARA',S('4074','4817'),'Boniato is 4546')
+def check(T):
+    """Every code must exist under its commodity, and its size or variety label must appear in the published entry."""
+    by={}; bad=[]
+    for t in T: by.setdefault((t[0],t[3]),[]).append((t[1]+' '+t[2]).lower())
+    ALT={'TX small':'small, grown in tx','TX large':'large, grown in tx','Seeded':'watermelon - red','English':'english','Regular':'','Loose':'loose','Field':'field'}
+    for v in ITEMS.values():
+        for l,c in v[2]:
+            e=' '.join(by.get((c,v[1]),[])); w=ALT.get(l,l).lower()
+            if not e or w not in e or (l=='Large' and 'small' in e) or (l=='Small' and 'large' in e): bad.append((v[0],l,c,e))
+    return bad
+if __name__=='__main__':
+    import sys; from codes import table
+    print(len(ITEMS),'items, problems:',check(table(sys.argv[1])))
