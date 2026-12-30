@@ -37,10 +37,13 @@ ITEMS.update({'Anaheim':('Anaheim pepper','PEPPERS (CAPSICUMS)',O('4677')),'Aloe
 'Calabaza':('Calabaza squash','SQUASH',O('4760'),'Lighter than zucchini'),'Chinese-Eggplant':('Chinese eggplant','EGGPLANT (AUBERGINE)',O('3089'),'Long and thin'),'Indian-Eggplant':('Indian eggplant','EGGPLANT (AUBERGINE)',[],'Small and round'),'Fenugreek':('Fenugreek (methi)','',[])})
 ITEMS['Bitter-Melon']=('Bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',O('4783'),'Smooth, rounded bumps')
 ITEMS['Indian-Bitter-Melon']=('Indian bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',[],'Spiky bumps')
-# In the training photos "honeydew" is mostly the yellow canary melon, so both are shown
 ITEMS['Honeydew-Melon']=('Honeydew','MELON',O('4034'),'Pale and smooth')
+ITEMS['Ataulfo-Mango']=('Ataulfo mango','MANGO',S('4312','4961'),'Yellow, also called honey mango')
+ITEMS['Bulb-Onion']=('Bulb onion','ONIONS',O('4659'),'Green tops, round white bulbs')
+# Look-alikes: when one is among the matches, the other is listed right after it
+PAIRS=[['Cantaloupe','Honeydew-Melon']]
 # Codes shown on H-E-B's own product pages where they differ from the published list: key -> [label, H-E-B code, published code or '']
-STORE={'Bok-Choy':[['Regular','4874','4545']],'Chinese-Eggplant':[['','6077','3089']],'Grape':[['Green','3343','4022'],['Red','3344','4023']],
+STORE={'Bulb-Onion':[['','3211','4659']],'Bok-Choy':[['Regular','4874','4545']],'Chinese-Eggplant':[['','6077','3089']],'Grape':[['Green','3343','4022'],['Red','3344','4023']],
 'Indian-Eggplant':[['','7175','']],'Fenugreek':[['','6855','']],'Sugarcane':[['Barcode','4122053233','4790']],'Indian-Bitter-Melon':[['','3215','4783']]}
 SHOWN={'Bok-Choy':[['Baby','4544']]}
 def shown(k):

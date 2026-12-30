@@ -92,10 +92,21 @@ for(const i of ['cam','lib']) $(i).onchange=e=>{const f=e.target.files[0]; if(f)
 $('credits').innerHTML=D.credits.map(c=>`<p>${esc(c)}</p>`).join('');
 
 // ---- screens ----
+// The best matches. A look-alike (cantaloupe and honeydew) always comes with its partner, right after it.
+function best(p){
+  const l=p.map(x=>x[0]).filter(i=>i!==NOT), r=l.slice(0,D.show);
+  for(const q of D.pairs){
+    const at=r.findIndex(i=>q.includes(i)); if(at<0) continue;
+    const other=q[0]===r[at]?q[1]:q[0], was=r.indexOf(other);
+    if(was>=0) r.splice(was,1);
+    r.splice(at+1,0,other);
+  }
+  return r.slice(0,Math.max(D.show,...D.pairs.map(q=>Math.max(...q.map(i=>r.indexOf(i)))+1)));
+}
 function draw(){
   document.querySelectorAll('[data-org]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.org==='1')===org)));
   $('result').hidden=!last||open!==null; $('detail').hidden=open===null;
-  if(last) $('matches').innerHTML=last.filter(x=>x[0]!==NOT).slice(0,D.show).map(([i],n)=>{const t=D.items[i];
+  if(last) $('matches').innerHTML=best(last).map((i,n)=>{const t=D.items[i];
     const kinds=t.codes.some(c=>c[3]);
     return `<button class="row ${n?'':'first'}${kinds?' kinds':''}" data-i="${i}">${kinds?'':t.img?`<img src="${t.img}" alt="">`:'<i class="nopic">No photo</i>'}<span><h3>${esc(t.name)}</h3>${t.tip?`<small>${esc(t.tip)}</small>`:''}</span><span class="codes">${codes(t.codes)}</span></button>`}).join('');
   if(open!==null){ const t=D.items[open], own=new Set(t.codes.map(c=>c[1])), o=D.plu.filter(p=>p[3]===t.group&&!own.has(p[0]));

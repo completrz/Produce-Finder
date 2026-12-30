@@ -22,3 +22,5 @@ SYN['Boniato']=SYN['Sweet-Potato']
 SYN.update({'Aloe':[19581],'Chinese-Okra':[18854,18855,18856],'Fenugreek':[13325,19906],'Calabaza':[12844,12845,18830,18832],'Chinese-Eggplant':SYN['Aubergine'],'Indian-Eggplant':SYN['Aubergine']})
 
 SYN['Indian-Bitter-Melon']=SYN['Bitter-Melon']
+
+SYN['Ataulfo-Mango']=SYN['Mango']; SYN['Bulb-Onion']=SYN['Green-Onion']

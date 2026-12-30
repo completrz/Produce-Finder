@@ -2,6 +2,8 @@
 import csv,re
 OFF=re.compile('ANY use in Canada or the U.S'); 
 NICE={'PEPPERS (CAPSICUMS)':'Peppers','EGGPLANT (AUBERGINE)':'Eggplant','TANGERINES/MANDARINS':'Mandarin','KIWIFRUIT':'Kiwi','POTATO':'Potato','SWEET POTATO/YAM/KUMARA':'Sweet potato / yam','GINGER ROOT':'Ginger','PAPAYA/PAWPAW':'Papaya','CILANTRO (CHINESE PARSLEY/CORIANDER)':'Cilantro / coriander','CORN':'Corn'}
+# plain words for entries whose published text hides them
+EXTRA={'4770':'Jumbo','4312':'Small, Ataulfo or honey mango','4961':'Large, Ataulfo or honey mango'}
 def table(path):
     out=[];seen=set()
     for r in csv.DictReader(open(path)):
@@ -15,6 +17,7 @@ def table(path):
         elif 'Mississippi' in rs or 'east of Colorado' in rs: note.append('eastern grown')
         a=re.sub(r'\s+',' ',r['Aka']).strip()
         if a and len(a)<60 and a.lower() not in n.lower(): note.append(a.strip('()'))
+        if r['Plu'] in EXTRA: note=[EXTRA[r['Plu']]]
         k=(r['Plu'],n)
         if k in seen: continue
         seen.add(k); out.append([r['Plu'],n,', '.join(note),g])
@@ -25,8 +28,8 @@ O=lambda a:[['',a]]
 ITEMS={
 'Golden-Delicious':('Golden Delicious apple','APPLES',S('4021','4020')),'Granny-Smith':('Granny Smith apple','APPLES',S('4139','4017')),
 'Pink-Lady':('Pink Lady apple','APPLES',S('4128','4130')),'Red-Delicious':('Red Delicious apple','APPLES',S('4015','4016')),'Royal-Gala':('Gala apple','APPLES',S('4133','4135')),
-'Avocado':('Avocado','AVOCADOS',S('4046','4225'),'Hass'),'Banana':('Banana','BANANAS',O('4011')),'Kiwi':('Kiwi','KIWIFRUIT',O('4030')),
-'Lemon':('Lemon','LEMONS',S('4033','4053')),'Lime':('Lime','LIMES',O('4048')),'Mango':('Mango','MANGO',S('4051','4959'),'Red. Yellow ones differ'),
+'Avocado':('Avocado','AVOCADOS',S('4046','4225')+[['Jumbo','4770']],'Hass'),'Banana':('Banana','BANANAS',O('4011')),'Kiwi':('Kiwi','KIWIFRUIT',O('4030')),
+'Lemon':('Lemon','LEMONS',S('4033','4053')),'Lime':('Lime','LIMES',O('4048')),'Mango':('Mango','MANGO',S('4051','4959'),'Red and green'),
 'Cantaloupe':('Cantaloupe','MELON',S('4049','4050')),'Galia-Melon':('Galia melon','MELON',O('4326')),'Honeydew-Melon':('Honeydew','MELON',S('4329','4034')),
 'Watermelon':('Watermelon','MELON',[['Seeded','4031'],['Seedless','4032']]),'Nectarine':('Nectarine','NECTARINE',S('4035','4036'),'Yellow flesh'),
 'Orange':('Navel orange','ORANGES',S('4013','4012'),'Valencia differs'),'Papaya':('Papaya','PAPAYA/PAWPAW',S('4052','4394')),'Passion-Fruit':('Passion fruit','PASSION FRUIT',O('4397')),

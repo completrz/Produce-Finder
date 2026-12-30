@@ -156,6 +156,8 @@
   "Indian-Eggplant",
   "Fenugreek",
   "Indian-Bitter-Melon",
+  "Ataulfo-Mango",
+  "Bulb-Onion",
   "Not-Produce"
  ],
  "scale": 0.9999999999999998,
@@ -316,7 +318,9 @@
   "Chinese-Eggplant.jpg",
   "Indian-Eggplant.jpg",
   "Fenugreek.jpg",
-  "Indian-Bitter-Melon.jpg"
+  "Indian-Bitter-Melon.jpg",
+  "Ataulfo-Mango.jpg",
+  "Bulb-Onion.jpg"
  ],
  "kinds": {
   "Watermelon": {
@@ -389,6 +393,7 @@
   "Aloe, bitter melon, Chinese okra, eggplant, grape and other pictures on a plain white background: H-E-B product photos.",
   "Store photos: Grocery Store Dataset by Marcus Klasson, MIT License. Most other photos: public domain, from the PD12M collection.",
   "Opo squash: Vegetable Image Dataset by Ahmed, Mamun and Asif, CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0), cropped.",
+  "Honeydew: \"Clementines and Honeydew\" by Kyle Van Horn, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/kvh/4620341128",
   "Watermelon, seeded: \"Cena leggera (8 Kg / 2 = 4 Kg x 150 Kcal = 600 Kcal)\" by Pietro Zanarini, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/zipckr/4799729879",
   "Watermelon, seedless: \"20140808-AMS-ER-0043\" by U.S. Department of Agriculture, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/usdagov/14896626585",
   "Carrots, loose: \"many carrots.jpg\" by man_with_beard, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/joechacko/2522987658",

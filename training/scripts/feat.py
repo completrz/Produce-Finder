@@ -34,7 +34,7 @@ if __name__=='__main__':
     f=files(); NEW=len(sys.argv)>2
     if NEW:
         import newmap; f=[x[:2] for x in newmap.rows()]
-        if sys.argv[2] in('n9','nA','nB','nC'): f=[(k,'../'+p) for k,p,_,sp in json.load(open('../%s.json'%sys.argv[2])) if V<2 or sp=='tr']
+        if sys.argv[2] in('n9','nA','nB','nC','nD'): f=[(k,'../'+p) for k,p,_,sp in json.load(open('../%s.json'%sys.argv[2])) if V<2 or sp=='tr']
         if sys.argv[2]=='n6': f=[(k,'../'+p) for k,p,_,sp in json.load(open('../n6.json')) if V<2 or sp=='tr']
         if sys.argv[2]=='n5': f=[(k,'../'+p) for k,p,_,sp in json.load(open('../n5.json')) if V<2 or sp=='tr']
         if sys.argv[2] in('pd','pq'): f=[('p/'+os.path.basename(q),'../'+q) for q,_,_ in json.load(open('../pdkeep.json' if sys.argv[2]=='pd' else '../pdnew.json'))]
@@ -48,4 +48,4 @@ if __name__=='__main__':
         for n,b in enumerate(DataLoader(DS(f),64,num_workers=1)):
             with torch.autocast('cpu',torch.float32,enabled=False): out.append(m(((b.float()/255-.5)/.5).contiguous(memory_format=torch.channels_last)).half())
             if n%40==0: print(n*64,round(time.time()-t),flush=True)
-    SF={'pd':'p','pq':'q','n5':'5','n6':'6','n9':'9','nA':'A','nB':'B','nC':'C'}.get(sys.argv[2],'n') if NEW else ''; np.savez('feat%d%s.npz'%(V,SF),k=np.array([x[0] for x in f]),f=torch.cat(out).numpy())
+    SF={'pd':'p','pq':'q','n5':'5','n6':'6','n9':'9','nA':'A','nB':'B','nC':'C','nD':'D'}.get(sys.argv[2],'n') if NEW else ''; np.savez('feat%d%s.npz'%(V,SF),k=np.array([x[0] for x in f]),f=torch.cat(out).numpy())
