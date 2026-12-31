@@ -48,6 +48,24 @@ MERGE={'Regular-Tomato':'Beef-Tomato'}
 STORE={'Bulb-Onion':[['','3211','4659']],'Bok-Choy':[['Regular','4874','4545']],'Chinese-Eggplant':[['','6077','3089']],'Grape':[['Green','3343','4022'],['Red','3344','4023']],
 'Indian-Eggplant':[['','7175','']],'Fenugreek':[['','6855','']],'Sugarcane':[['Barcode','4122053233','4790']],'Indian-Bitter-Melon':[['','3215','4783']]}
 SHOWN={'Bok-Choy':[['Baby','4544']]}
+# Groups on the home screen, in this order. Every listed item is in exactly one.
+CATS={k:v.split() for k,v in {
+'Apples and pears':'Golden-Delicious Granny-Smith Pink-Lady Red-Delicious Royal-Gala McIntosh Kaiser Green-Pear Asian-Pear Quince',
+'Berries and grapes':'Strawberry Blueberry Raspberry Blackberry Cherry Grape',
+'Citrus':'Orange Satsumas Lemon Lime Red-Grapefruit Pomelo Kumquat',
+'Melons':'Cantaloupe Galia-Melon Honeydew-Melon Watermelon',
+'Peaches and plums':'Peach Nectarine Plum Apricot',
+'Tropical and other fruit':'Banana Plantain Avocado Mango Ataulfo-Mango Pineapple Papaya Kiwi Coconut Guava Dragon-Fruit Star-Fruit Passion-Fruit Prickly-Pear Pomegranate Persimmon Fig Lychee Longan Rambutan Mangosteen Cherimoya Durian Jackfruit Tamarind',
+'Tomatoes':'Beef-Tomato Vine-Tomato Roma Cherry-Tomato Tomatillo',
+'Peppers':'Green-Bell-Pepper Orange-Bell-Pepper Red-Bell-Pepper Yellow-Bell-Pepper Jalapeno Serrano Habanero Poblano Anaheim',
+'Squash':'Zucchini Yellow-Squash Pattypan Butternut Acorn Spaghetti Kabocha Calabaza Pumpkin Chayote Opo Chinese-Okra Bitter-Melon Indian-Bitter-Melon',
+'Onions and garlic':'Yellow-Onion Red-Onion Bulb-Onion Green-Onion Pearl-Onion Shallot Leek Garlic',
+'Potatoes and roots':'Potato Sweet-Potato Boniato Yuca Taro Jicama Carrots Parsnip Red-Beet Radish Daikon Turnip Rutabaga Celeriac Ginger Turmeric Horseradish Sunchoke',
+'Lettuce and greens':'Lettuce Romaine Red-Leaf Spinach Arugula Kale Collards Chard Endive Radicchio',
+'Cabbage and broccoli':'Cabbage Red-Cabbage Savoy Napa Bok-Choy Brussels Broccoli Cauliflower Kohlrabi',
+'Herbs':'Cilantro Parsley Basil Mint Dill Rosemary Lemongrass Fenugreek',
+'Mushrooms':'Mushroom Brown-Cap-Mushroom Shiitake Oyster-Mushroom',
+'More vegetables':'Asparagus Artichoke Celery Corn Cucumber Aubergine Chinese-Eggplant Indian-Eggplant Green-Bean Snow-Pea Okra Fennel Rhubarb Nopales Aloe Sugarcane'}.items()}
 def shown(k):
     """Codes for the page: H-E-B's where known. The third value is the published code, used for organic."""
     s=STORE.get(k); o=SHOWN.get(k,[])
@@ -70,6 +88,7 @@ def check(T):
         for l,c in v[2]:
             e=' '.join(by.get((c,v[1]),[])); w=ALT.get(l,l).lower()
             if not e or w not in e or (l=='Large' and 'small' in e) or (l=='Small' and 'large' in e): bad.append((v[0],l,c,e))
+    at=[k for v in CATS.values() for k in v]; bad+=[('group',k) for k in set(at)^(set(ITEMS)-set(MERGE))]+[('twice',k) for k in at if at.count(k)>1]
     return bad
 if __name__=='__main__':
     import sys; from codes import table

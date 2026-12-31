@@ -27,7 +27,12 @@ header p{color:#ffe9e6;margin-top:12px}
 .pick svg{width:30px;height:30px}
 svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .find{position:relative;display:block}.find svg{position:absolute;left:14px;top:15px;width:24px;height:24px;color:var(--mute);pointer-events:none}
-#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px;margin-top:22px}
+#all{margin-top:10px}
+#cats{position:sticky;top:0;z-index:1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;background:var(--bg);margin:0 calc(-1*max(5vw,16px));padding:10px max(5vw,16px)}#cats::-webkit-scrollbar{display:none}
+#cats button{flex:none;border:0;border-radius:22px;background:var(--soft);padding:0 16px;font-weight:600;font-size:16px}#cats [aria-pressed=true]{background:var(--go);color:var(--goink)}
+#groups section{margin-top:14px}#groups section+section{margin-top:34px}#groups h3{margin-bottom:12px}
+@media(min-width:760px){#cats{position:static;flex-wrap:wrap}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:18px 12px}
 .tile{border:0;background:none;padding:0;text-align:left;display:flex;flex-direction:column;border-radius:12px;content-visibility:auto;contain-intrinsic-size:auto 170px}
 .tile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#fff}
 .tile b{font-weight:600;font-size:16px;line-height:1.2;margin-top:7px;overflow-wrap:anywhere}
@@ -115,7 +120,7 @@ footer{padding-top:8px;padding-bottom:32px;font-size:14px}footer summary{min-hei
 <span class="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input type="search" id="q" placeholder="Name or number" autocomplete="off"></span>
 <div class="seg" id="qorg" hidden style="margin:12px 0 0" role="group" aria-label="Growing type"><button data-org="0" aria-pressed="true">Regular</button><button data-org="1" aria-pressed="false">Organic</button></div>
 <div id="hits"></div>
-<div id="all"></div>
+<div id="all"><div id="cats" role="group" aria-label="Kind of produce"></div><div id="groups"></div></div>
 </div></section>
 </main>
 <footer class="band"><div class="in"><details><summary>Photo credits</summary><div id="credits"></div></details></div></footer>

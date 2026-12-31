@@ -2,7 +2,7 @@
 import re,sys,json,base64,gzip,io,subprocess,pathlib
 from PIL import Image
 from codes import table
-from items import ITEMS,PAIRS,MERGE,shown,with_store
+from items import ITEMS,PAIRS,MERGE,CATS,shown,with_store
 meta,model,ds,plu,nm=sys.argv[1:]; here=pathlib.Path(__file__).parent; m=json.load(open(meta)); nm=pathlib.Path(nm)
 b64=lambda b:base64.b64encode(b).decode(); gz=lambda p:b64(gzip.compress(pathlib.Path(p).read_bytes(),9))
 def pic(p,s,q=78):
@@ -15,7 +15,7 @@ for l,r in zip([l for l in m['labels'] if l!='Not-Produce'],m['refs']):
         if k.get(x[0]): x+=[None]*(3-len(x)); x.append(pic(k[x[0]],150))   # [label, code, published code or null, picture]
     items.append(dict(name=n,group=g,codes=c,tip=tip[0] if tip else '',img=pic(r,176) if r and not k else ''))
 T=with_store(table(plu))
-data=dict(items=items,plu=T,scale=m['scale'],sure=m['sure'],show=5,pairs=[[[l for l in m['labels'] if l!='Not-Produce'].index(k) for k in p] for p in PAIRS],merge=[[[l for l in m['labels'] if l!='Not-Produce'].index(k) for k in p] for p in MERGE.items()],credits=m['credits'])
+data=dict(items=items,plu=T,scale=m['scale'],sure=m['sure'],show=5,pairs=[[[l for l in m['labels'] if l!='Not-Produce'].index(k) for k in p] for p in PAIRS],merge=[[[l for l in m['labels'] if l!='Not-Produce'].index(k) for k in p] for p in MERGE.items()],cats=[[n,[[l for l in m['labels'] if l!='Not-Produce'].index(k) for k in v]] for n,v in CATS.items()],credits=m['credits'])
 font=lambda f,w:f"@font-face{{font-family:'{f}';font-weight:{w};src:url(data:font/woff2;base64,{b64((nm/'@fontsource'/f.lower().replace(' ','-')/'files'/(f.lower().replace(' ','-')+f'-latin-{w}-normal.woff2')).read_bytes())}) format('woff2')}}"
 ort=subprocess.run([str(nm/'.bin/esbuild'),str(nm/'onnxruntime-web/dist/ort.wasm.bundle.min.mjs'),'--bundle','--format=iife','--global-name=ort','--platform=browser','--define:import.meta.url=__here','--banner:js=var __here="https://localhost/ort.mjs";','--external:module','--external:fs','--external:node:*','--external:worker_threads'],capture_output=True,text=True)
 if ort.returncode: sys.exit(ort.stderr[-3000:])

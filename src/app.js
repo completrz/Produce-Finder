@@ -188,9 +188,18 @@ $('matches').onclick=e=>{const b=e.target.closest('.row'); if(b){from=null;open=
 let from=null;      // where the page was when a picture was tapped
 $('back').onclick=()=>{open=null;draw(); if(from!==null) scrollTo(0,from); else $('result').scrollIntoView({block:'start'}); from=null};
 // every item as a picture, for finding one by eye
-$('all').innerHTML=D.items.map((t,i)=>[t,i]).filter(x=>!D.merge.some(m=>m[0]===x[1])).sort((a,b)=>a[0].name.localeCompare(b[0].name)).map(([t,i])=>{
-  const k=t.codes, im=t.img||k.find(c=>c[3])?.[3], c=k[0]?.[1];
-  return `<button class="tile" data-i="${i}"><img src="${im}" alt="" decoding="async"><b>${esc(t.name)}</b>${k.length===1?`<span class="code${c.length>5?' long':''}">${c}</span>`:`<small>${k.length} codes</small>`}</button>`}).join('');
+const tile=i=>{
+  const t=D.items[i], k=t.codes, im=t.img||k.find(c=>c[3])?.[3], c=k[0]?.[1];
+  return `<button class="tile" data-i="${i}"><img src="${im}" alt="" decoding="async"><b>${esc(t.name)}</b>${k.length===1?`<span class="code${c.length>5?' long':''}">${c}</span>`:`<small>${k.length} codes</small>`}</button>`};
+$('cats').innerHTML=['All',...D.cats.map(c=>c[0])].map((n,i)=>`<button data-c="${i}" aria-pressed="${!i}">${n}</button>`).join('');
+$('groups').innerHTML=D.cats.map(([n,l])=>`<section><h3>${n}</h3><div class="tiles">${l.map(tile).join('')}</div></section>`).join('');
+$('cats').onclick=e=>{
+  const b=e.target.closest('button'); if(!b) return; const n=+b.dataset.c;
+  for(const x of $('cats').children) x.setAttribute('aria-pressed',String(x===b));
+  [...$('groups').children].forEach((g,i)=>g.hidden=n>0&&i!==n-1);
+  $('cats').scrollTo({left:b.offsetLeft-($('cats').clientWidth-b.offsetWidth)/2,behavior:'smooth'});
+  const y=$('all').getBoundingClientRect().top; if(y<0) scrollBy(0,y);
+};
 $('all').onclick=e=>{const b=e.target.closest('.tile'); if(!b) return; from=scrollY; org=false; open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-org]'); if(b){org=b.dataset.org==='1';draw()}});
 $('none').onclick=()=>{$('q').focus();$('search').scrollIntoView({block:'start'})};
