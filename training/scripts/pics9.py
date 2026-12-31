@@ -1,17 +1,17 @@
 """Reference pictures: one per item, and one per variety where they look different."""
 import json,csv,os,re,sys,shutil; from PIL import Image; import numpy as np
-S=''; R='training/'; sys.path.insert(0,'src'); from items import ITEMS,shown
+S='/tmp/claude-0/s/348907708340/scratchpad/'; R='/home/user/produce-finder-repo/training/'; sys.path.insert(0,'/home/user/produce-finder-repo/src'); from items import ITEMS,shown
 G=json.load(open(S+'t2/rk.json')); H2=json.load(open(S+'t2/rk2.json')); W=json.load(open(S+'t2/wk.json')) if os.path.exists(S+'t2/wk.json') else {}
 Hd='ImageID,Subset,OriginalURL,OriginalLandingURL,License,AuthorProfileURL,Author,Title'.split(',')
 M={r[0]:dict(zip(Hd,r)) for f in('t2/oimeta_all.csv','t2/titles3.csv') for r in csv.reader(open(S+f))}
 g=lambda i:G[i][0]; h=lambda i:H2[i][0]; w=lambda n,alt=None:('wk',n) if n in W and os.path.exists(S+W[n]['file']) else alt; u=lambda n:f'heb/{n}.png'
-ONE={'Asian-Pear':g(1185),'Taro':u('taro'),'Serrano':u('serrano'),'Persimmon':u('persimmon'),'Honeydew-Melon':'oi/x/813b9f37139ae66f.jpg','Ataulfo-Mango':u('ataulfo'),'Bulb-Onion':u('bulb_onion'),'Poblano':g(1356),'Prickly-Pear':g(1173),'Rutabaga':w('Swede - rutabaga - veggiegroup.jpg',g(1422)),
+ONE={'Asian-Pear':g(1185),'Taro':u('taro'),'Serrano':u('serrano'),'Persimmon':u('persimmon'),'Honeydew-Melon':'oi/x/813b9f37139ae66f.jpg','Ataulfo-Mango':u('ataulfo'),'Bulb-Onion':u('bulb_onion'),'White-Onion':u('white_onion'),'Sweet-Onion':u('sweet_onion'),'Yellow-Squash':g(1613),'Poblano':g(1356),'Prickly-Pear':g(1173),'Rutabaga':w('Swede - rutabaga - veggiegroup.jpg',g(1422)),
 'Kabocha':'oi/x/dc5cc69576586588.jpg','Pomelo':g(1345),'Tamarind':g(1591),'Red-Leaf':h(176),'Endive':g(1260),'Lemongrass':g(1257),'Pearl-Onion':w('Pearl onions.jpg',g(242)),'Horseradish':w('Kren Verkauf.jpg',g(1191))}
 for a,b in dict(aloe='Aloe',anaheim='Anaheim',bitter_melon='Bitter-Melon',calabaza='Calabaza',chayote='Chayote',chinese_eggplant='Chinese-Eggplant',chinese_okra='Chinese-Okra',fenugreek='Fenugreek',indian_bitter_melon='Indian-Bitter-Melon',indian_eggplant='Indian-Eggplant',jicama='Jicama',napa='Napa',navel_orange='Orange',okra='Okra',plantain='Plantain',rhubarb='Rhubarb',sugarcane='Sugarcane',turnip='Turnip').items(): ONE[b]=u(a)
 KIND={'Watermelon':{'Seeded':g(366),'Seedless':g(373)},'Plum':{'Black':u('black_plum'),'Red':g(1513)},'Satsumas':{'Clementine':g(1275),'Satsuma':g(1403)},
 'Carrots':{'Loose':g(1022),'Bunch':g(1295)},'Cucumber':{'Regular':g(496),'English':h(413)},'Potato':{'Russet':u('russet'),'White':h(922),'Yellow':h(889)},'Red-Beet':{'Loose':g(1745),'Bunch':g(1840)},
 'Green-Pear':{'Bartlett':w('BARTLETT',g(565)),'Anjou':w('ANJOU',g(542))},'Parsley':{'Curly':g(614),'Italian':g(1193)},'Broccoli':{'':'=','Florettes':g(662)},
-'Yellow-Squash':{'Straightneck':g(1613),'Crookneck':g(718)},'Grape':{'Green':u('white_grapes'),'Red':u('red_grapes')},'Snow-Pea':{'Snow':g(1756),'Snap':g(793)},'Corn':{'Yellow':g(888),'White':g(1638)},
+'Grape':{'Green':u('white_grapes'),'Red':u('red_grapes')},'Snow-Pea':{'Snow':g(1756),'Snap':g(793)},'Corn':{'Yellow':g(888),'White':g(1638)},
 'Bok-Choy':{'Regular':u('bok_choy'),'Baby':u('baby_bok_choy')},'Lettuce':{'Iceberg':h(162),'Green leaf':h(8) if 0 else g(932)}}
 BOX={'oi/x/813b9f37139ae66f.jpg':(.5,.6,.83,1),'oi/x/dc5cc69576586588.jpg':(0,.42,1,1),g(1257):(0,.38,1,1),g(1191):(.05,.15,.95,.9),g(1613):(0,0,.95,1)}   # keeps the produce, leaves out price cards and marks
 def save(src,out):

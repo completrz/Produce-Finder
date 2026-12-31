@@ -7,16 +7,17 @@ P='PEPPERS (CAPSICUMS)'; SQ='SQUASH'; L='LETTUCE'
 ITEMS.update({
 'Green-Pear':('Green pear','PEARS',[['Bartlett','4409'],['Anjou','4416']],'Large'),'Asian-Pear':('Asian pear','PEARS',O('4408'),'Brown'),
 'McIntosh':('McIntosh apple','APPLES',S('4152','4154')),
-'Opo':('Opo squash',SQ,O('3141')),'Yuca':('Yuca','YUCA ROOT/CASSAVA/MANIOC',O('4819')),'Taro':('Taro','TARO ROOT (DASHEEN)',S('4794','4795')),'Jicama':('Jicama','JICAMA/YAM BEAN',O('4626')),
+'Opo':('Opo squash',SQ,O('3141')),'Yuca':('Yuca','YUCA ROOT/CASSAVA/MANIOC',O('4819')),'Taro':('Taro','TARO ROOT (DASHEEN)',O('4794')),'Jicama':('Jicama','JICAMA/YAM BEAN',O('4626')),
 'Chayote':('Chayote','SQUASH',O('4761')),'Bitter-Melon':('Bitter melon','BITTER MELON/BITTER GOURD, Foo Qua',O('4783')),'Celeriac':('Celery root','CELERY ROOT/CELERIAC',O('4585')),
 'Cilantro':('Cilantro','CILANTRO (CHINESE PARSLEY/CORIANDER)',O('4889')),'Parsley':('Parsley','PARSLEY',[['Curly','4899'],['Italian','4901']]),
 'Jalapeno':('Jalapeno','PEPPERS (CAPSICUMS)',O('4693'),'Green'),'Serrano':('Serrano pepper',P,O('4709')),'Habanero':('Habanero',P,O('3125')),'Poblano':('Poblano pepper',P,O('4705')),
+'White-Onion':('White onion','ONIONS',O('4663')),'Sweet-Onion':('Sweet onion','ONIONS',O('4166')),
 'Okra':('Okra','OKRA',O('4655')),'Daikon':('Daikon','DAIKON',O('4598')),'Tomatillo':('Tomatillo','TOMATOES',O('4801')),'Nopales':('Nopales','CACTUS LEAVES (Nopales/Cactus Pads)',O('4558')),
 'Prickly-Pear':('Prickly pear','CACTUS PEAR (PRICKLY PEAR)',O('4255')),'Kale':('Kale','KALE',O('4627')),'Collards':('Collard greens','GREENS',O('4614')),'Plantain':('Plantain','BANANAS',O('4235')),
-'Persimmon':('Persimmon','PERSIMMON',O('4428')),'Dragon-Fruit':('Dragon fruit','PITAHAYA',O('3040')),'Celery':('Celery','CELERY',S('4070','4583')),'Broccoli':('Broccoli','BROCCOLI',[['','4060'],['Florettes','4548']]),
-'Cauliflower':('Cauliflower','CAULIFLOWER',S('4079','4572')),'Radish':('Radish','RADISH',O('4089'),'Bunch, red'),'Turnip':('Turnip','TURNIP',O('4811')),'Rutabaga':('Rutabaga','RUTABAGAS (SWEDE)',O('4747')),
-'Artichoke':('Artichoke','ARTICHOKES',S('4516','4084')),'Fennel':('Fennel','FENNEL',O('4515')),'Lychee':('Lychee','LYCHEES',O('4309')),'Guava':('Guava','GUAVA',O('4299')),
-'Butternut':('Butternut squash',SQ,O('4759')),'Acorn':('Acorn squash',SQ,O('4750')),'Spaghetti':('Spaghetti squash',SQ,O('4776')),'Kabocha':('Kabocha',SQ,O('4769')),'Pattypan':('Pattypan squash',SQ,O('4773')),'Yellow-Squash':('Yellow squash',SQ,[['Straightneck','4782'],['Crookneck','4784']]),
+'Persimmon':('Persimmon','PERSIMMON',O('4428')),'Dragon-Fruit':('Dragon fruit','PITAHAYA',O('3040')),'Celery':('Celery','CELERY',O('4070')),'Broccoli':('Broccoli','BROCCOLI',[['','4060'],['Florettes','4548']]),
+'Cauliflower':('Cauliflower','CAULIFLOWER',O('4079')),'Radish':('Radish','RADISH',O('4089'),'Bunch, red'),'Turnip':('Turnip','TURNIP',O('4811')),'Rutabaga':('Rutabaga','RUTABAGAS (SWEDE)',O('4747')),
+'Artichoke':('Artichoke','ARTICHOKES',O('4762')),'Fennel':('Fennel','FENNEL',O('4515')),'Lychee':('Lychee','LYCHEES',O('4309')),'Guava':('Guava','GUAVA',O('4299')),
+'Butternut':('Butternut squash',SQ,O('4759')),'Acorn':('Acorn squash',SQ,O('4750')),'Spaghetti':('Spaghetti squash',SQ,O('4776')),'Kabocha':('Kabocha',SQ,O('4769')),'Pattypan':('Pattypan squash',SQ,O('4773')),'Yellow-Squash':('Yellow squash',SQ,O('4782')),
 'Pumpkin':('Pumpkin','PUMPKIN',O('4735')),'Pomelo':('Pomelo','GRAPEFRUIT',O('4279')),'Kumquat':('Kumquat','KUMQUAT',O('4303')),'Cherimoya':('Cherimoya','CHERIMOYA',O('4257')),'Star-Fruit':('Star fruit','CARAMBOLA (STARFRUIT)',O('4256')),
 'Grape':('Grapes','GRAPES',[['Green','4022'],['Red','4023']],'Seedless'),'Strawberry':('Strawberries','BERRIES',[['Pint','4028'],['Quart','4248']]),'Blueberry':('Blueberries','BERRIES',O('4240')),'Raspberry':('Raspberries','BERRIES',O('4054')),'Blackberry':('Blackberries','BERRIES',O('4239')),
 'Cherry':('Cherries','CHERRIES',O('4045')),'Fig':('Figs','FIGS',O('4266')),'Apricot':('Apricot','APRICOTS',S('4218','3302')),'Coconut':('Coconut','COCONUTS',O('4261')),'Jackfruit':('Jackfruit','JACKFRUIT',[['Green','3454'],['Yellow','3455']]),'Rambutan':('Rambutan','RAMBUTAN',O('3041')),
@@ -41,7 +42,7 @@ ITEMS['Honeydew-Melon']=('Honeydew','MELON',O('4034'),'Pale and smooth')
 ITEMS['Ataulfo-Mango']=('Ataulfo mango','MANGO',S('4312','4961'),'Yellow, also called honey mango')
 ITEMS['Bulb-Onion']=('Bulb onion','ONIONS',O('4659'),'Green tops, round white bulbs')
 # Look-alikes: when one is among the matches, the other is listed right after it
-PAIRS=[['Cantaloupe','Honeydew-Melon']]
+PAIRS=[['Cantaloupe','Honeydew-Melon'],['Yellow-Onion','Sweet-Onion'],['White-Onion','Sweet-Onion']]
 # Items the model knows that H-E-B does not sell under their own code: a match counts for the second one, and the first is not listed
 MERGE={'Regular-Tomato':'Beef-Tomato'}
 # Codes shown on H-E-B's own product pages where they differ from the published list: key -> [label, H-E-B code, published code or '']
@@ -59,7 +60,7 @@ CATS={k:v.split() for k,v in {
 'Tomatoes':'Beef-Tomato Vine-Tomato Roma Cherry-Tomato Tomatillo',
 'Peppers':'Green-Bell-Pepper Orange-Bell-Pepper Red-Bell-Pepper Yellow-Bell-Pepper Jalapeno Serrano Habanero Poblano Anaheim',
 'Squash':'Zucchini Yellow-Squash Pattypan Butternut Acorn Spaghetti Kabocha Calabaza Pumpkin Chayote Opo Chinese-Okra Bitter-Melon Indian-Bitter-Melon',
-'Onions and garlic':'Yellow-Onion Red-Onion Bulb-Onion Green-Onion Pearl-Onion Shallot Leek Garlic',
+'Onions and garlic':'Yellow-Onion White-Onion Sweet-Onion Red-Onion Bulb-Onion Green-Onion Pearl-Onion Shallot Leek Garlic',
 'Potatoes and roots':'Potato Sweet-Potato Boniato Yuca Taro Jicama Carrots Parsnip Red-Beet Radish Daikon Turnip Rutabaga Celeriac Ginger Turmeric Horseradish Sunchoke',
 'Lettuce and greens':'Lettuce Romaine Red-Leaf Spinach Arugula Kale Collards Chard Endive Radicchio',
 'Cabbage and broccoli':'Cabbage Red-Cabbage Savoy Napa Bok-Choy Brussels Broccoli Cauliflower Kohlrabi',
@@ -73,6 +74,7 @@ def shown(k):
 def with_store(T):
     """Search rows: adds H-E-B's codes, drops other produce that has the same number, and notes the replaced published codes."""
     new=[[c,ITEMS[k][0]+(', '+l if l and l!='Barcode' else ''),'H-E-B barcode' if l=='Barcode' else 'H-E-B code',ITEMS[k][1],p] for k,v in STORE.items() for l,c,p in v]
+    new.append(['4577','Celery','in the H-E-B app','CELERY',''])
     mine={r[0] for r in new}; out=[]
     for t in T:
         if t[0] in mine: continue

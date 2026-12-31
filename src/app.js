@@ -11,6 +11,15 @@ const big=t=>`<b class="code${t.length>5?' long':''}">${t}</b>`;
 const codes=l=>!l.length?'<div><span>No standard code</span></div>':l.map(([k,c,s,im])=>`<div${l.some(x=>x[3])?' class="kind"':''}>${im?`<img src="${im}" alt="">`:l.some(x=>x[3])?'<i class="nopic">No photo</i>':''}${k?`<span>${esc(k)}</span>`:''}${big(num(c,s))}</div>`).join('');
 const plain=([c,n,note,,s])=>`<div class="row plain"><span><b>${esc(n)}</b>${(note=org&&s!=null?(s?'standard organic code':''):note)?`<small>${esc(note)}</small>`:''}</span>${big(num(c,s))}</div>`;
 
+// A store barcode as bars a register can scan (UPC-A). H-E-B lists it without the leading 0 and the check digit, so both are added here.
+function bars(c){
+  const d=c.padStart(11,'0'), all=d+(10-[...d].reduce((s,x,i)=>s+x*(i%2?1:3),0)%10)%10;
+  const L=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'], R=x=>L[x].replace(/./g,b=>1-b);
+  const b='101'+[...all.slice(0,6)].map(x=>L[x]).join('')+'01010'+[...all.slice(6)].map(R).join('')+'101';
+  const path=[...b.matchAll(/1+/g)].map(m=>`M${m.index+10} 4h${m[0].length}v46h-${m[0].length}z`).join('');
+  return `<svg class="bars" viewBox="0 0 115 64" shape-rendering="crispEdges" role="img" aria-label="Barcode ${all}"><path fill="#fff" d="M0 0h115v64H0z"/><path d="${path}"/><text x="57.5" y="60.5" text-anchor="middle">${all[0]} ${all.slice(1,6)} ${all.slice(6,11)} ${all[11]}</text></svg>`;
+}
+
 // ---- recognizer ----
 async function unpack(id){
   const s=$(id).textContent, r=await fetch('data:application/octet-stream;base64,'+s).catch(()=>null);
@@ -163,7 +172,7 @@ for(const i of ['cam','lib']) $(i).onchange=e=>{const f=e.target.files[0]; if(f)
 $('credits').innerHTML=D.credits.map(c=>`<p>${esc(c)}</p>`).join('');
 
 // ---- screens ----
-// The best matches. A look-alike (cantaloupe and honeydew) always comes with its partner, right after it.
+// The best matches. A look-alike (cantaloupe and honeydew, sweet and yellow onion) always comes with its partner, right after it.
 function best(p){
   const l=p.map(x=>x[0]).filter(i=>i!==NOT), r=l.slice(0,D.show);
   for(const q of D.pairs){
@@ -181,7 +190,7 @@ function draw(){
     const kinds=t.codes.some(c=>c[3]);
     return `<button class="row ${n?'':'first'}${kinds?' kinds':''}" data-i="${i}">${kinds?'':t.img?`<img src="${t.img}" alt="">`:'<i class="nopic">No photo</i>'}<span><h3>${esc(t.name)}</h3>${t.tip?`<small>${esc(t.tip)}</small>`:''}</span><span class="codes">${codes(t.codes)}</span></button>`}).join('');
   if(open!==null){ const t=D.items[open], own=new Set(t.codes.map(c=>c[1])), o=D.plu.filter(p=>p[3]===t.group&&!own.has(p[0]));
-    $('dn').textContent=t.name; $('dc').innerHTML=codes(t.codes); $('dr').innerHTML=o.map(plain).join(''); $('dh').hidden=!o.length; }
+    $('dn').textContent=t.name; $('dc').innerHTML=codes(t.codes)+t.codes.filter(c=>c[0]==='Barcode'&&!org).map(c=>bars(c[1])).join(''); $('dr').innerHTML=o.map(plain).join(''); $('dh').hidden=!o.length; }
   find();
 }
 $('matches').onclick=e=>{const b=e.target.closest('.row'); if(b){from=null;open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true})}};
@@ -211,7 +220,7 @@ function find(){
   const q=fold($('q').value.trim()); $('qorg').hidden=!q; $('all').hidden=!!q; if(!q){$('hits').innerHTML='';return}
   const ws=q.split(/[\s,]+/).map(stem), nine=/^9\d{4}$/.test(q)?q.slice(1):null, r=[];
   for(const p of D.plu){
-    const n=p.key??=fold(p[1]+' '+(p[2]||''));
+    const n=p.key??=fold(p[1]+' '+(p[2]||'')+' '+p[1].replace(/ /g,''));
     if(p[0].startsWith(nine||q)) r.push([1,p]);
     else if(ws.every(w=>new RegExp('(^|[^a-z0-9])'+w.replace(/[^a-z0-9]/g,'.')).test(n))) r.push([2+(n.startsWith(ws[0])?0:1)+(common.has(p[0])?0:.5)+n.length/1000,p]);
   }

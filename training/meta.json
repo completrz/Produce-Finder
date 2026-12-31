@@ -63,6 +63,8 @@
   "Serrano",
   "Habanero",
   "Poblano",
+  "White-Onion",
+  "Sweet-Onion",
   "Okra",
   "Daikon",
   "Tomatillo",
@@ -226,6 +228,8 @@
   "Serrano.jpg",
   "Habanero.jpg",
   "Poblano.jpg",
+  "White-Onion.jpg",
+  "Sweet-Onion.jpg",
   "Okra.jpg",
   "Daikon.jpg",
   "Tomatillo.jpg",
@@ -251,7 +255,7 @@
   "Spaghetti.jpg",
   "Kabocha.jpg",
   "Pattypan.jpg",
-  "Yellow-Squash--Straightneck.jpg",
+  "Yellow-Squash.jpg",
   "Pumpkin.jpg",
   "Pomelo.jpg",
   "Kumquat.jpg",
@@ -364,10 +368,6 @@
    "": "Broccoli.jpg",
    "Florettes": "Broccoli--Florettes.jpg"
   },
-  "Yellow-Squash": {
-   "Straightneck": "Yellow-Squash--Straightneck.jpg",
-   "Crookneck": "Yellow-Squash--Crookneck.jpg"
-  },
   "Grape": {
    "Green": "Grape--Green.jpg",
    "Red": "Grape--Red.jpg"
@@ -414,7 +414,6 @@
   "Fennel: \"Fennel\" by Nick Saltmarsh, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/nsalt/4967558250",
   "Kabocha: \"kabocha\" by Jérôme Decq, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/lesphotosdejerome/8436691142",
   "Pattypan squash: \"Patty Pan Squash\" by Clyde Robinson, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/crobj/3473498502",
-  "Yellow squash, crookneck: \"Swelling courgettes\" by Ruth Hartnup, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/ruthanddave/20637332983",
   "Snow or snap peas, snap: \"Peas\" by Family O&#x27;Abé, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/oabe/5822674302",
   "Corn, yellow: \"Corn\" by Ozzy Delaney, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/24931020@N02/15362528175",
   "Lettuce, iceberg: \"Iceberg lettuce wot I grew!\" by poppet with a camera, CC BY 2.0 (creativecommons.org/licenses/by/2.0), cropped. flickr.com/photos/infobunny/7372394678",
