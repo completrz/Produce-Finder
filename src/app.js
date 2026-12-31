@@ -66,6 +66,7 @@ let queue=Promise.resolve();   // one picture at a time
 async function predict(img){
   await ready;
   const x=views(img), z=await (queue=queue.catch(()=>{}).then(()=>run(x))), m=Math.max(...z), e=z.map(v=>Math.exp((v-m)*D.scale)), t=e.reduce((a,b)=>a+b);
+  for(const [a,b] of D.merge){ e[b]+=e[a]; e[a]=0; }
   return e.map((v,i)=>[i,v/t]).sort((a,b)=>b[1]-a[1]);
 }
 async function scan(url){
@@ -187,7 +188,7 @@ $('matches').onclick=e=>{const b=e.target.closest('.row'); if(b){from=null;open=
 let from=null;      // where the page was when a picture was tapped
 $('back').onclick=()=>{open=null;draw(); if(from!==null) scrollTo(0,from); else $('result').scrollIntoView({block:'start'}); from=null};
 // every item as a picture, for finding one by eye
-$('all').innerHTML=D.items.map((t,i)=>[t,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name)).map(([t,i])=>{
+$('all').innerHTML=D.items.map((t,i)=>[t,i]).filter(x=>!D.merge.some(m=>m[0]===x[1])).sort((a,b)=>a[0].name.localeCompare(b[0].name)).map(([t,i])=>{
   const k=t.codes, im=t.img||k.find(c=>c[3])?.[3], c=k[0]?.[1];
   return `<button class="tile" data-i="${i}"><img src="${im}" alt="" decoding="async"><b>${esc(t.name)}</b>${k.length===1?`<span class="code${c.length>5?' long':''}">${c}</span>`:`<small>${k.length} codes</small>`}</button>`}).join('');
 $('all').onclick=e=>{const b=e.target.closest('.tile'); if(!b) return; from=scrollY; org=false; open=+b.dataset.i; draw(); $('detail').scrollIntoView({block:'start'}); $('dn').focus({preventScroll:true})};

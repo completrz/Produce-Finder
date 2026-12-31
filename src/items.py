@@ -42,6 +42,8 @@ ITEMS['Ataulfo-Mango']=('Ataulfo mango','MANGO',S('4312','4961'),'Yellow, also c
 ITEMS['Bulb-Onion']=('Bulb onion','ONIONS',O('4659'),'Green tops, round white bulbs')
 # Look-alikes: when one is among the matches, the other is listed right after it
 PAIRS=[['Cantaloupe','Honeydew-Melon']]
+# Items the model knows that H-E-B does not sell under their own code: a match counts for the second one, and the first is not listed
+MERGE={'Regular-Tomato':'Beef-Tomato'}
 # Codes shown on H-E-B's own product pages where they differ from the published list: key -> [label, H-E-B code, published code or '']
 STORE={'Bulb-Onion':[['','3211','4659']],'Bok-Choy':[['Regular','4874','4545']],'Chinese-Eggplant':[['','6077','3089']],'Grape':[['Green','3343','4022'],['Red','3344','4023']],
 'Indian-Eggplant':[['','7175','']],'Fenugreek':[['','6855','']],'Sugarcane':[['Barcode','4122053233','4790']],'Indian-Bitter-Melon':[['','3215','4783']]}
